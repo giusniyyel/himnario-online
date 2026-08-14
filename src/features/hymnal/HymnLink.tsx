@@ -3,16 +3,17 @@
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import type { MouseEvent } from "react";
-import type { Hymn, SearchLyricSnippet, SearchMode } from "@/lib/hymns/types";
+import type { Hymn, SearchLyricSnippet } from "@/lib/hymns/types";
+import { getHymnPath } from "@/lib/hymns/urls";
 import { navigateOfflineAware } from "@/lib/offline-navigation";
 import { writeReturnNavigationIntent } from "@/services/local-storage/return-navigation";
 import { HymnNumberBadge } from "./HymnNumberBadge";
 import { LyricSearchSnippet } from "./LyricSearchSnippet";
 
 type HymnLinkSource =
-  | { type: "catalog"; sourceHref: string; page: number }
+  | { type: "catalog"; sourceHref: string }
   | { type: "favorites"; sourceHref: string }
-  | { type: "search"; sourceHref: string; query: string; mode: SearchMode };
+  | { type: "search"; sourceHref: string };
 
 const linkClassName =
   "group flex items-center gap-4 rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-lowest)] p-4 shadow-sm transition hover:bg-[var(--surface-low)] active:scale-[0.99]";
@@ -29,7 +30,7 @@ export function HymnLink({
   source?: HymnLinkSource;
 }) {
   const router = useRouter();
-  const href = getHymnHref(hymn, source);
+  const href = getHymnPath(hymn);
   const content = (
     <>
       <HymnNumberBadge hymn={hymn} />
@@ -71,25 +72,4 @@ export function HymnLink({
       {content}
     </a>
   );
-}
-
-function getHymnHref(hymn: Hymn, source?: HymnLinkSource) {
-  const pathname = `/himno/${hymn.collection}/${hymn.slug}`;
-
-  if (!source) {
-    return pathname;
-  }
-
-  const params = new URLSearchParams({ from: source.type });
-
-  if (source.type === "catalog" && source.page > 1) {
-    params.set("pagina", String(source.page));
-  }
-
-  if (source.type === "search") {
-    params.set("q", source.query);
-    params.set("modo", source.mode);
-  }
-
-  return `${pathname}?${params.toString()}`;
 }

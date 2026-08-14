@@ -1,18 +1,32 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { Hymn } from "@/lib/hymns/types";
+import { getHymnPath } from "@/lib/hymns/urls";
+import { readReturnNavigationIntent } from "@/services/local-storage/return-navigation";
 import { getHymnReturnTarget } from "./hymn-return-target";
-import { ReaderReturnLink } from "./ReaderReturnLink";
+import { type HymnReturnTarget, ReaderReturnLink } from "./ReaderReturnLink";
 
-export function HymnReturnNav({ hymn }: { hymn: Hymn }) {
-  const searchParams = useSearchParams();
-  const target = getHymnReturnTarget(hymn, {
-    from: searchParams.get("from") ?? undefined,
-    modo: searchParams.get("modo") ?? undefined,
-    pagina: searchParams.get("pagina") ?? undefined,
-    q: searchParams.get("q") ?? undefined
-  });
+export function HymnReturnNav({ hymn, fallback }: { hymn: Hymn; fallback: HymnReturnTarget }) {
+  const [target, setTarget] = useState(fallback);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      const intent = readReturnNavigationIntent();
+
+      if (!intent) {
+        return;
+      }
+
+      setTarget({
+        ...getHymnReturnTarget(hymn, {
+          from: intent.source,
+          sourceHref: intent.sourceHref
+        }),
+        preferHistory: intent.targetHref.split("?")[0] === getHymnPath(hymn)
+      });
+    });
+  }, [hymn]);
 
   return <ReaderReturnLink target={target} />;
 }

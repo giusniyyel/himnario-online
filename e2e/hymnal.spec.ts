@@ -62,7 +62,7 @@ test("reader back link returns to favorites when opened from favorites", async (
   await page.goto("/favoritos");
   await page.getByRole("link", { name: /Más Allá Del Sol/i }).click();
 
-  await expect(page).toHaveURL(/from=favorites/);
+  await expect(page).toHaveURL("/himno/normal/1-mas-alla-del-sol");
   await expect(page.getByRole("link", { name: "Volver a Favoritos" })).toHaveAttribute("href", "/favoritos");
 });
 
@@ -73,6 +73,7 @@ test("reader return goes back to the same search results position", async ({ pag
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 
   await result.click();
+  await expect(page).not.toHaveURL(/from=/);
   await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/buscar?q=rey&modo=letras");
 
   await page.getByRole("link", { name: "Volver a Buscar" }).click();
@@ -88,6 +89,7 @@ test("reader return restores the paginated catalog page and scroll", async ({ pa
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 
   await result.click();
+  await expect(page).not.toHaveURL(/from=/);
   await expect(page.getByRole("link", { name: "Volver a Himnos Normales" })).toHaveAttribute(
     "href",
     "/coleccion/normal?pagina=2"
@@ -208,4 +210,52 @@ test("about page shows project details", async ({ page }) => {
     "href",
     "https://www.giusniyyel.dev/"
   );
+});
+
+test("hymn pages expose a clean canonical and next hymn link", async ({ page }) => {
+  await page.goto("/himno/normal/1-mas-alla-del-sol");
+
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/himno\/normal\/1-mas-alla-del-sol$/
+  );
+  await expect(page.getByRole("link", { name: /Siguiente/ })).toHaveAttribute(
+    "href",
+    "/himno/normal/2-no-quiero-estar-ligado"
+  );
+});
+
+test("home page links to individual hymns", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toHaveAttribute(
+    "href",
+    "/himno/normal/1-mas-alla-del-sol"
+  );
+});
+
+test("sitemap includes hymns and collection pagination", async ({ request }) => {
+  const response = await request.get("/sitemap.xml");
+  const body = await response.text();
+
+  expect(response.status()).toBe(200);
+  expect(body).toContain("/himno/normal/1-mas-alla-del-sol");
+  expect(body).toContain("/coleccion/normal?pagina=2");
+});
+
+test("tracking query params redirect to the clean hymn URL", async ({ page }) => {
+  await page.goto("/himno/normal/1-mas-alla-del-sol?from=catalog&pagina=2");
+
+  await expect(page).toHaveURL("/himno/normal/1-mas-alla-del-sol");
+});
+
+test.describe("without javascript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("collection page 2 lists hymns 25+ in the HTML", async ({ page }) => {
+    await page.goto("/coleccion/normal?pagina=2");
+
+    await expect(page.getByRole("link", { name: /Me Liberto/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toHaveCount(0);
+  });
 });

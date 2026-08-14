@@ -6,6 +6,7 @@ const sourceRoot = path.join(root, "docs", "himnario");
 const outputPath = path.join(root, "src", "lib", "hymns", "generated-hymns.json");
 const publicPath = path.join(root, "public", "hymns.json");
 const precachePath = path.join(root, "public", "precache-urls.json");
+/** Keep in sync with `HYMNS_PER_PAGE` in `src/lib/hymns/pagination.ts`. */
 const hymnsPerPage = 24;
 
 async function sourceExists() {

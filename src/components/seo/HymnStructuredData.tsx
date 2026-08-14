@@ -1,5 +1,6 @@
 import { absoluteUrl, site } from "@/lib/site-metadata";
 import type { Hymn } from "@/lib/hymns/types";
+import { getCollectionPath, getHymnPath } from "@/lib/hymns/urls";
 
 export function HymnStructuredData({
   hymn,
@@ -8,7 +9,7 @@ export function HymnStructuredData({
   hymn: Hymn;
   collectionLabel: string;
 }) {
-  const path = `/himno/${hymn.collection}/${hymn.slug}`;
+  const path = getHymnPath(hymn);
   const url = absoluteUrl(path);
   const name = `${hymn.number}${hymn.suffix} ${hymn.displayTitle}`;
   const lyricsText = hymn.sections.map((section) => `${section.label}\n${section.lines.join("\n")}`).join("\n\n");
@@ -23,7 +24,7 @@ export function HymnStructuredData({
     isPartOf: {
       "@type": "CreativeWorkSeries",
       name: collectionLabel,
-      url: absoluteUrl(`/coleccion/${hymn.collection}`)
+      url: absoluteUrl(getCollectionPath(hymn.collection))
     },
     publisher: {
       "@type": "Organization",
@@ -50,7 +51,7 @@ export function HymnStructuredData({
         "@type": "ListItem",
         position: 2,
         name: collectionLabel,
-        item: absoluteUrl(`/coleccion/${hymn.collection}`)
+        item: absoluteUrl(getCollectionPath(hymn.collection))
       },
       {
         "@type": "ListItem",

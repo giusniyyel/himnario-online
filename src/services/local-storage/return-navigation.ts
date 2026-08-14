@@ -2,7 +2,7 @@
 
 export type ReturnNavigationSource = "catalog" | "favorites" | "search";
 
-type ReturnNavigationIntent = {
+export type ReturnNavigationIntent = {
   source: ReturnNavigationSource;
   sourceHref: string;
   targetHref: string;
@@ -19,22 +19,29 @@ export function writeReturnNavigationIntent(intent: Omit<ReturnNavigationIntent,
   });
 }
 
-export function canUseReturnHistory(currentHref: string, source: ReturnNavigationSource) {
+export function readReturnNavigationIntent(): ReturnNavigationIntent | null {
   const intent = readIntent();
 
   if (!intent) {
-    return false;
+    return null;
   }
 
-  const isFresh = Date.now() - intent.createdAt <= maxAgeMs;
-  const matches = intent.source === source && intent.targetHref === currentHref;
-
-  if (!isFresh || !matches) {
+  if (Date.now() - intent.createdAt > maxAgeMs) {
     clearReturnNavigationIntent();
+    return null;
+  }
+
+  return intent;
+}
+
+export function canUseReturnHistory(currentHref: string, source: ReturnNavigationSource) {
+  const intent = readReturnNavigationIntent();
+
+  if (!intent || intent.source !== source) {
     return false;
   }
 
-  return true;
+  return normalizeHref(intent.targetHref) === normalizeHref(currentHref);
 }
 
 export function clearReturnNavigationIntent() {
@@ -43,6 +50,10 @@ export function clearReturnNavigationIntent() {
   } catch {
     // Session storage can be unavailable in private browsing.
   }
+}
+
+function normalizeHref(href: string) {
+  return href.split("?")[0];
 }
 
 function readIntent(): ReturnNavigationIntent | null {

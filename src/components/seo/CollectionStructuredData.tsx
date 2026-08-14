@@ -1,14 +1,21 @@
 import { absoluteUrl, site } from "@/lib/site-metadata";
 import type { Hymn, HymnCollection } from "@/lib/hymns/types";
+import { getHymnPath } from "@/lib/hymns/urls";
 
 export function CollectionStructuredData({
   collection,
-  hymns
+  hymns,
+  totalHymns,
+  startPosition,
+  path
 }: {
   collection: { id: HymnCollection; label: string; description: string };
   hymns: Hymn[];
+  totalHymns: number;
+  startPosition: number;
+  path: string;
 }) {
-  const url = absoluteUrl(`/coleccion/${collection.id}`);
+  const url = absoluteUrl(path);
 
   const collectionPage = {
     "@context": "https://schema.org",
@@ -24,11 +31,11 @@ export function CollectionStructuredData({
     },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: hymns.length,
-      itemListElement: hymns.slice(0, 50).map((hymn, index) => ({
+      numberOfItems: totalHymns,
+      itemListElement: hymns.map((hymn, index) => ({
         "@type": "ListItem",
-        position: index + 1,
-        url: absoluteUrl(`/himno/${hymn.collection}/${hymn.slug}`),
+        position: startPosition + index,
+        url: absoluteUrl(getHymnPath(hymn)),
         name: `${hymn.number}${hymn.suffix} ${hymn.displayTitle}`
       }))
     }

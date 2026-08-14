@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
 import type { Hymn, HymnCollection } from "@/lib/hymns/types";
+import { getCollectionPageHref } from "@/lib/hymns/urls";
 import { HymnLink } from "./HymnLink";
 import { SearchField } from "./SearchField";
 
@@ -9,7 +10,7 @@ type CollectionPagination = {
   totalPages: number;
   startItem: number;
   endItem: number;
-  basePath: string;
+  collection: HymnCollection;
 };
 
 export function CollectionPage({
@@ -23,6 +24,8 @@ export function CollectionPage({
   totalHymns: number;
   pagination: CollectionPagination;
 }) {
+  const sourceHref = getCollectionPageHref(pagination.collection, pagination.currentPage);
+
   return (
     <div className="space-y-7">
       <header className="space-y-3 py-2">
@@ -42,8 +45,7 @@ export function CollectionPage({
             hymn={hymn}
             source={{
               type: "catalog",
-              sourceHref: getPageHref(pagination.basePath, pagination.currentPage),
-              page: pagination.currentPage
+              sourceHref
             }}
           />
         ))}
@@ -67,38 +69,58 @@ function PaginationControls({
 
   const previousPage = pagination.currentPage - 1;
   const nextPage = pagination.currentPage + 1;
+  const pageNumbers = Array.from({ length: pagination.totalPages }, (_, index) => index + 1);
 
   return (
     <nav
       aria-label="Paginación de himnos"
-      className="flex flex-col rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-lowest)] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-2"
+      className="flex flex-col gap-3 rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-lowest)] p-4 shadow-sm"
     >
-      <p className="text-center text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--on-surface-variant)] sm:px-1 sm:text-left">
+      <p className="text-center text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--on-surface-variant)]">
         {pagination.startItem}-{pagination.endItem} de {totalHymns}
       </p>
 
-      <div className="grid grid-cols-[4rem_minmax(0,1fr)_4rem] items-center gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-2">
+      <div className="flex items-center justify-between gap-2">
         <PaginationLink
-          href={getPageHref(pagination.basePath, previousPage)}
+          href={getCollectionPageHref(pagination.collection, previousPage)}
           disabled={pagination.currentPage === 1}
           label="Anterior"
           direction="previous"
         />
-        <span className="min-w-0 text-center text-base font-extrabold text-[var(--on-surface)] sm:min-w-24 sm:text-sm sm:font-bold">
-          <span className="sm:hidden">
-            Página {pagination.currentPage} de {pagination.totalPages}
-          </span>
-          <span className="hidden sm:inline">
-            {pagination.currentPage} / {pagination.totalPages}
-          </span>
-        </span>
         <PaginationLink
-          href={getPageHref(pagination.basePath, nextPage)}
+          href={getCollectionPageHref(pagination.collection, nextPage)}
           disabled={pagination.currentPage === pagination.totalPages}
           label="Siguiente"
           direction="next"
         />
       </div>
+
+      <ol className="flex flex-wrap items-center justify-center gap-1">
+        {pageNumbers.map((page) => {
+          const isCurrent = page === pagination.currentPage;
+          const className = isCurrent
+            ? "inline-flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-extrabold text-[var(--on-accent)]"
+            : "inline-flex size-9 items-center justify-center rounded-full text-xs font-bold text-[var(--on-surface-variant)] transition hover:bg-[var(--surface-high)]";
+
+          return (
+            <li key={page}>
+              {isCurrent ? (
+                <span aria-current="page" className={className}>
+                  {page}
+                </span>
+              ) : (
+                <OfflineAwareLink
+                  href={getCollectionPageHref(pagination.collection, page)}
+                  aria-label={`Página ${page}`}
+                  className={className}
+                >
+                  {page}
+                </OfflineAwareLink>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }
@@ -115,8 +137,8 @@ function PaginationLink({
   direction: "previous" | "next";
 }) {
   const className = disabled
-    ? "inline-flex size-14 items-center justify-center gap-2 rounded-full bg-[var(--surface-high)] text-sm font-bold text-[var(--outline)] opacity-70 sm:size-auto sm:min-h-11 sm:border sm:border-[var(--outline-variant)] sm:bg-transparent sm:px-4 sm:opacity-50"
-    : "inline-flex size-14 items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--on-accent)] shadow-sm transition active:scale-[0.99] sm:size-auto sm:min-h-11 sm:px-4";
+    ? "inline-flex size-12 items-center justify-center gap-2 rounded-full bg-[var(--surface-high)] text-sm font-bold text-[var(--outline)] opacity-70 sm:size-auto sm:min-h-11 sm:border sm:border-[var(--outline-variant)] sm:bg-transparent sm:px-4 sm:opacity-50"
+    : "inline-flex size-12 items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--on-accent)] shadow-sm transition active:scale-[0.99] sm:size-auto sm:min-h-11 sm:px-4";
 
   const content = (
     <>
@@ -139,8 +161,4 @@ function PaginationLink({
       {content}
     </OfflineAwareLink>
   );
-}
-
-function getPageHref(basePath: string, page: number) {
-  return page <= 1 ? basePath : `${basePath}?pagina=${page}`;
 }

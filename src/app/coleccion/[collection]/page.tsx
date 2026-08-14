@@ -1,36 +1,51 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { CollectionStructuredData } from "@/components/seo/CollectionStructuredData";
 import { CollectionPage } from "@/features/hymnal/CollectionPage";
-import { CollectionPaginationClient } from "@/features/hymnal/CollectionPaginationClient";
 import { collections, getHymnsByCollection, isHymnCollection } from "@/lib/hymns/data";
-import type { Hymn, HymnCollection } from "@/lib/hymns/types";
+import { paginateItems } from "@/lib/hymns/pagination";
+import { getCollectionPageHref } from "@/lib/hymns/urls";
 import { createPageMetadata } from "@/lib/site-metadata";
 
-const hymnsPerPage = 24;
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return Object.keys(collections).map((collection) => ({ collection }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ collection: string }> }) {
+export async function generateMetadata({
+  params,
+  searchParams
+}: {
+  params: Promise<{ collection: string }>;
+  searchParams: Promise<{ pagina?: string }>;
+}) {
   const { collection } = await params;
+  const { pagina } = await searchParams;
 
   if (!isHymnCollection(collection)) {
     return {};
   }
 
   const info = collections[collection];
+  const paged = paginateItems(getHymnsByCollection(collection), pagina);
+  const title = paged.currentPage > 1 ? `${info.label} — Página ${paged.currentPage}` : info.label;
 
   return createPageMetadata({
-    title: info.label,
+    title,
     description: `${info.description} Himnario Rayos de Esperanza.`,
-    path: `/coleccion/${collection}`
+    path: getCollectionPageHref(collection, paged.currentPage)
   });
 }
 
-export default async function HymnCollectionRoute({ params }: { params: Promise<{ collection: string }> }) {
+export default async function HymnCollectionRoute({
+  params,
+  searchParams
+}: {
+  params: Promise<{ collection: string }>;
+  searchParams: Promise<{ pagina?: string }>;
+}) {
   const { collection } = await params;
+  const { pagina } = await searchParams;
 
   if (!isHymnCollection(collection)) {
     notFound();
@@ -38,34 +53,29 @@ export default async function HymnCollectionRoute({ params }: { params: Promise<
 
   const collectionHymns = getHymnsByCollection(collection);
   const info = collections[collection];
-  const pageOne = getCollectionPageProps(collection, collectionHymns, 1);
+  const paged = paginateItems(collectionHymns, pagina);
 
   return (
     <>
-      <CollectionStructuredData collection={info} hymns={collectionHymns} />
-      <Suspense fallback={<CollectionPage {...pageOne} />}>
-        <CollectionPaginationClient collection={collection} />
-      </Suspense>
+      <CollectionStructuredData
+        collection={info}
+        hymns={paged.items}
+        totalHymns={collectionHymns.length}
+        startPosition={paged.startItem}
+        path={getCollectionPageHref(collection, paged.currentPage)}
+      />
+      <CollectionPage
+        collection={info}
+        hymns={paged.items}
+        totalHymns={collectionHymns.length}
+        pagination={{
+          currentPage: paged.currentPage,
+          totalPages: paged.totalPages,
+          startItem: paged.startItem,
+          endItem: paged.endItem,
+          collection
+        }}
+      />
     </>
   );
-}
-
-function getCollectionPageProps(collection: HymnCollection, collectionHymns: Hymn[], page: number) {
-  const totalPages = Math.max(1, Math.ceil(collectionHymns.length / hymnsPerPage));
-  const currentPage = Math.min(totalPages, Math.max(1, Math.trunc(page)));
-  const startIndex = (currentPage - 1) * hymnsPerPage;
-  const pageHymns = collectionHymns.slice(startIndex, startIndex + hymnsPerPage);
-
-  return {
-    collection: collections[collection],
-    hymns: pageHymns,
-    totalHymns: collectionHymns.length,
-    pagination: {
-      currentPage,
-      totalPages,
-      startItem: startIndex + 1,
-      endItem: Math.min(startIndex + pageHymns.length, collectionHymns.length),
-      basePath: `/coleccion/${collection}`
-    }
-  };
 }

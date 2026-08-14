@@ -1,17 +1,25 @@
-import { Suspense } from "react";
 import type { Hymn } from "@/lib/hymns/types";
+import { HymnAdjacentNav } from "./HymnAdjacentNav";
 import { HymnNumberBadge } from "./HymnNumberBadge";
-import { type HymnReturnTarget, ReaderReturnLink } from "./ReaderReturnLink";
+import { type HymnReturnTarget } from "./ReaderReturnLink";
 import { HymnLyrics } from "./HymnLyrics";
 import { HymnReaderClient } from "./HymnReaderClient";
 import { HymnReturnNav } from "./HymnReturnNav";
 
-export function HymnReaderPage({ hymn, returnTarget }: { hymn: Hymn; returnTarget: HymnReturnTarget }) {
+export function HymnReaderPage({
+  hymn,
+  returnTarget,
+  previous,
+  next
+}: {
+  hymn: Hymn;
+  returnTarget: HymnReturnTarget;
+  previous: Hymn | null;
+  next: Hymn | null;
+}) {
   return (
     <article className="space-y-8">
-      <Suspense fallback={<ReaderReturnLink target={returnTarget} />}>
-        <HymnReturnNav hymn={hymn} />
-      </Suspense>
+      <HymnReturnNav key={hymn.id} hymn={hymn} fallback={returnTarget} />
 
       <header className="space-y-4 text-center">
         <HymnNumberBadge hymn={hymn} size="hero" />
@@ -26,6 +34,7 @@ export function HymnReaderPage({ hymn, returnTarget }: { hymn: Hymn; returnTarge
       <div className="mx-auto max-w-[640px] space-y-7 pb-10">
         <HymnLyrics hymn={hymn} />
         <HymnReaderClient hymn={hymn} />
+        <HymnAdjacentNav previous={previous} next={next} />
       </div>
     </article>
   );

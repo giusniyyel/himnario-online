@@ -41,7 +41,7 @@ export function ReaderReturnLink({ target }: { target: HymnReturnTarget }) {
           return;
         }
 
-        const currentHref = `${window.location.pathname}${window.location.search}`;
+        const currentHref = window.location.pathname;
 
         if (!canUseReturnHistory(currentHref, target.source)) {
           return;

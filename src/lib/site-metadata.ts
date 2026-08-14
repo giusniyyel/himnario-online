@@ -121,12 +121,6 @@ export function createRootMetadata(): Metadata {
         "max-video-preview": -1
       }
     },
-    alternates: {
-      canonical: url,
-      languages: {
-        "es-MX": url
-      }
-    },
     icons: {
       icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
       apple: [{ url: "/apple-icon.svg", sizes: "180x180", type: "image/svg+xml" }],

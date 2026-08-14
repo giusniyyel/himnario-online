@@ -79,7 +79,7 @@ export function SearchPage() {
                 hymn={result.hymn}
                 excerpt={result.lyricExcerpt}
                 lyricSnippet={result.lyricSnippet}
-                source={{ type: "search", sourceHref, query, mode: activeMode }}
+                source={{ type: "search", sourceHref }}
               />
             ))}
           </div>
