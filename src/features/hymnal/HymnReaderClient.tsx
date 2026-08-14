@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Heart, Share2 } from "lucide-react";
+import { buildHymnCopyText } from "@/lib/hymns/copy-text";
 import type { Hymn } from "@/lib/hymns/types";
 import {
   addRecent,
@@ -10,19 +11,14 @@ import {
   toggleFavorite,
 } from "@/services/local-storage/user-preferences";
 import { useReadingPreferences } from "./use-reading-preferences";
+import { writeUnformattedClipboard } from "./write-unformatted-clipboard";
 
 export function HymnReaderClient({ hymn }: { hymn: Hymn }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
   useReadingPreferences();
   const isFavorite = favoriteIds.includes(hymn.id);
-  const lyricsText = useMemo(
-    () =>
-      `${hymn.number}${hymn.suffix} ${hymn.displayTitle}\n\n${hymn.sections
-        .map((section) => `${section.label}\n${section.lines.join("\n")}`)
-        .join("\n\n")}`,
-    [hymn]
-  );
+  const lyricsText = useMemo(() => buildHymnCopyText(hymn), [hymn]);
 
   useEffect(() => {
     addRecent(hymn.id);
@@ -57,7 +53,7 @@ export function HymnReaderClient({ hymn }: { hymn: Hymn }) {
 
   async function onCopy() {
     try {
-      await navigator.clipboard.writeText(lyricsText);
+      await writeUnformattedClipboard(lyricsText);
       setCopyState("copied");
       window.setTimeout(() => setCopyState("idle"), 1500);
     } catch (error) {
