@@ -14,6 +14,7 @@ const hymn: Hymn = {
   sections: [
     {
       kind: "verse",
+      tag: "V1",
       label: "Estrofa 1",
       order: 1,
       lines: ["Dios os guarde en su santo amor,", "Hasta el día en que lleguemos,"]

@@ -12,7 +12,7 @@ const hymns: Hymn[] = [
     displayTitle: "Más Allá Del Sol",
     presentation: "V1 C",
     key: "",
-    sections: [{ kind: "verse", label: "Estrofa 1", order: 1, lines: ["tengo mi mansión"] }],
+    sections: [{ kind: "verse", tag: "V1", label: "Estrofa 1", order: 1, lines: ["tengo mi mansión"] }],
     plainText: "tengo mi mansión"
   },
   {
@@ -25,7 +25,7 @@ const hymns: Hymn[] = [
     displayTitle: "Cristo Mi Rey",
     presentation: "V1",
     key: "",
-    sections: [{ kind: "verse", label: "Estrofa 1", order: 1, lines: ["Cristo vive"] }],
+    sections: [{ kind: "verse", tag: "V1", label: "Estrofa 1", order: 1, lines: ["Cristo vive"] }],
     plainText: "Cristo vive"
   },
   {
@@ -38,7 +38,7 @@ const hymns: Hymn[] = [
     displayTitle: "Bellas Palabras De Vida",
     presentation: "V1",
     key: "",
-    sections: [{ kind: "verse", label: "Estrofa 1", order: 1, lines: ["Oh, cántamelas otra vez. Habla Jesús, Señor."] }],
+    sections: [{ kind: "verse", tag: "V1", label: "Estrofa 1", order: 1, lines: ["Oh, cántamelas otra vez. Habla Jesús, Señor."] }],
     plainText: "Oh, cántamelas otra vez. Habla Jesús, Señor."
   },
   {
@@ -54,6 +54,7 @@ const hymns: Hymn[] = [
     sections: [
       {
         kind: "verse",
+        tag: "V1",
         label: "Estrofa 1",
         order: 1,
         lines: ["Nuestra senda Florida será:", "Si acatamos su ley, Él será nuestro Rey,", "Y con Él reinaremos allá."]
@@ -74,6 +75,7 @@ const hymns: Hymn[] = [
     sections: [
       {
         kind: "verse",
+        tag: "V1",
         label: "Estrofa 1",
         order: 1,
         lines: ["Él es el Rey de mi vida.", "Entonces Jesús nos guía."]

@@ -108,6 +108,7 @@ function parseSections(rawLyrics) {
 
     return {
       kind,
+      tag: tag.toUpperCase(),
       label,
       order: index + 1,
       lines
@@ -195,7 +196,7 @@ const generated = (await Promise.all(collectionSources.map(readCollection))).fla
 await mkdir(path.dirname(outputPath), { recursive: true });
 await mkdir(path.dirname(publicPath), { recursive: true });
 await writeFile(outputPath, `${JSON.stringify(generated, null, 2)}\n`);
-await writeFile(publicPath, `${JSON.stringify({ generatedAt: new Date().toISOString(), hymns: generated }, null, 2)}\n`);
+await writeFile(publicPath, `${JSON.stringify({ hymns: generated })}\n`);
 await writePrecacheUrls(generated);
 
 console.log(`Generated ${generated.length} hymns.`);

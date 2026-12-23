@@ -4,6 +4,8 @@ export type HymnSectionKind = "verse" | "chorus" | "other";
 
 export type HymnSection = {
   kind: HymnSectionKind;
+  /** OpenSong tag from the source file, e.g. `V1`, `C`, `C2`. */
+  tag: string;
   label: string;
   order: number;
   lines: string[];

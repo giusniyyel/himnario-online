@@ -14,12 +14,14 @@ const hymn: Hymn = {
   sections: [
     {
       kind: "verse",
+      tag: "V1",
       label: "Estrofa 1",
       order: 1,
       lines: ["Aunque en esta vida no tengo riquezas,", "Sé que allá en la gloria tengo mi mansión:"]
     },
     {
       kind: "chorus",
+      tag: "C",
       label: "Coro",
       order: 2,
       lines: ["//Mas allá del sol, más allá del sol,", "Yo tengo un hogar,"]
