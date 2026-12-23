@@ -1,43 +1,46 @@
 import { expect, test } from "@playwright/test";
 
-test("opens the library and searches hymns", async ({ page }) => {
+test("opens a hymn by typing its number", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Himnos Normales/ })).toBeVisible();
+  await page.getByRole("button", { name: "2", exact: true }).click();
+  await expect(page.getByText("No Quiero Estar Ligado")).toBeVisible();
+  await page.getByRole("button", { name: "Abrir" }).click();
 
+  await expect(page).toHaveURL("/himno/normal/2-no-quiero-estar-ligado");
+  await expect(page.getByRole("link", { name: "Volver a Inicio" })).toBeVisible();
+});
+
+test("offers every suffixed hymn that shares a number", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Abrir" })).toBeDisabled();
+  await page.keyboard.press("1");
+  await page.keyboard.press("3");
+  await page.keyboard.press("3");
+
+  await expect(page.getByRole("list", { name: "Himnos con este número" }).getByRole("button")).toHaveCount(3);
+});
+
+test("searches from home and highlights the matching lyric", async ({ page }) => {
+  await page.goto("/");
   const search = page.getByRole("searchbox", { name: "Buscar himnos" });
-  await search.fill("mas alla");
-  await expect(search).toHaveValue("mas alla");
+  await search.fill("mansion");
   await search.press("Enter");
 
-  await expect(page).toHaveURL(/\/buscar\?q=mas(\+|%20)alla/);
-  await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toBeVisible();
-});
-
-test("clears the library search without navigating away", async ({ page }) => {
-  await page.goto("/");
-  const search = page.getByRole("searchbox", { name: "Buscar himnos" });
-
-  await search.fill("555555");
-  await page.getByRole("button", { name: "Limpiar búsqueda" }).click();
-
-  await expect(page).toHaveURL("/");
-  await expect(search).toHaveValue("");
-});
-
-test("lyric search shows highlighted matching snippet", async ({ page }) => {
-  await page.goto("/buscar?q=mansion&modo=letras");
-
-  await expect(page.getByText(/Estrofa 1|Coro/).first()).toBeVisible();
+  await expect(page).toHaveURL("/buscar?q=mansion");
   await expect(page.locator("mark", { hasText: /mansión/i }).first()).toBeVisible();
 });
 
-test("lyric search only shows results with lyric snippets", async ({ page }) => {
-  await page.goto("/buscar?q=el+es+el+rey&modo=letras");
+test("search updates while typing and can be cleared", async ({ page }) => {
+  await page.goto("/buscar");
+  const search = page.getByRole("searchbox", { name: "Buscar himnos" });
 
-  await expect(page.getByText("Tengo un amigo fiel")).toHaveCount(0);
-  const resultCards = page.locator("a.group");
-  const cardCount = await resultCards.count();
-  await expect(page.locator("a.group").filter({ has: page.locator("mark") })).toHaveCount(cardCount);
+  await search.pressSequentially("mas alla del");
+  await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/buscar\?q=mas(\+|%20)alla/);
+
+  await page.getByRole("button", { name: "Limpiar búsqueda" }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.locator("[data-hymn-row]")).toHaveCount(0);
 });
 
 test("opens a hymn and persists favorite locally", async ({ page }) => {
@@ -47,7 +50,7 @@ test("opens a hymn and persists favorite locally", async ({ page }) => {
   const favoriteButton = page.getByRole("button", { name: /Favorito/ });
   await favoriteButton.click();
   await expect(favoriteButton).toHaveAttribute("aria-pressed", "true");
-  await page.goto("/favoritos");
+  await page.goto("/culto?ver=favoritos");
 
   await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toBeVisible();
 });
@@ -59,32 +62,32 @@ test("reader back link returns to favorites when opened from favorites", async (
   await favoriteButton.click();
   await expect(favoriteButton).toHaveAttribute("aria-pressed", "true");
 
-  await page.goto("/favoritos");
+  await page.goto("/culto?ver=favoritos");
   await page.getByRole("link", { name: /Más Allá Del Sol/i }).click();
 
   await expect(page).toHaveURL("/himno/normal/1-mas-alla-del-sol");
-  await expect(page.getByRole("link", { name: "Volver a Favoritos" })).toHaveAttribute("href", "/favoritos");
+  await expect(page.getByRole("link", { name: "Volver a Favoritos" })).toHaveAttribute("href", "/culto?ver=favoritos");
 });
 
 test("reader return goes back to the same search results position", async ({ page }) => {
-  await page.goto("/buscar?q=rey&modo=letras");
-  const result = page.locator("a.group").nth(3);
+  await page.goto("/buscar?q=rey");
+  const result = page.locator("[data-hymn-row]").nth(5);
   await result.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 
   await result.click();
   await expect(page).not.toHaveURL(/from=/);
-  await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/buscar?q=rey&modo=letras");
+  await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/buscar?q=rey");
 
   await page.getByRole("link", { name: "Volver a Buscar" }).click();
 
-  await expect(page).toHaveURL(/\/buscar\?q=rey&modo=letras/);
+  await expect(page).toHaveURL(/\/buscar\?q=rey/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 });
 
 test("reader return restores the paginated catalog page and scroll", async ({ page }) => {
   await page.goto("/coleccion/normal/2");
-  const result = page.locator("a.group").nth(12);
+  const result = page.locator("[data-hymn-row]").nth(12);
   await result.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 
@@ -107,75 +110,92 @@ test("direct hymn pages fall back to the hymn collection", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Volver a Himnos Normales" })).toHaveAttribute("href", "/coleccion/normal");
 });
 
-test("reading settings persist across hymns and text size can reset", async ({ page }) => {
-  await page.goto("/configuracion");
-  await page.getByRole("button", { name: "Aumentar texto" }).click();
-  await page.getByRole("button", { name: "Aumentar texto" }).click();
-  await page.getByRole("button", { name: "Izquierda" }).click();
-  await page.getByRole("button", { name: "Oscuro" }).click();
-  await expect(page.getByRole("button", { name: "Aumentar texto" })).toHaveCSS("color", "rgb(235, 241, 255)");
-  await expect(page.getByRole("button", { name: "Restablecer tamaño de texto" })).toHaveCSS("color", "rgb(235, 241, 255)");
-  await expect(page.getByRole("button", { name: "Izquierda" })).toHaveCSS("color", "rgb(0, 27, 60)");
-
-  await page.goto("/himno/normal/2-no-quiero-estar-ligado");
-
-  await expect
-    .poll(async () =>
-      page.evaluate(() => ({
-        readerScale: document.documentElement.style.getPropertyValue("--reader-scale"),
-        readerAlign: document.documentElement.style.getPropertyValue("--reader-align"),
-        theme: document.documentElement.dataset.theme,
-        stored: window.localStorage.getItem("himnario:v1:settings")
-      }))
-    )
-    .toMatchObject({
-      readerScale: "1.1",
-      readerAlign: "left",
-      theme: "dark",
-      stored: JSON.stringify({ textScale: 1.1, theme: "dark", lyricAlign: "left" })
-    });
-
-  await page.goto("/configuracion");
-  await page.getByRole("button", { name: "Restablecer tamaño de texto" }).click();
-
-  await expect
-    .poll(async () =>
-      page.evaluate(() => ({
-        readerScale: document.documentElement.style.getPropertyValue("--reader-scale"),
-        stored: window.localStorage.getItem("himnario:v1:settings")
-      }))
-    )
-    .toMatchObject({
-      readerScale: "1",
-      stored: JSON.stringify({ textScale: 1, theme: "dark", lyricAlign: "left" })
-    });
+const readerState = () => ({
+  scale: document.documentElement.style.getPropertyValue("--reader-scale"),
+  align: document.documentElement.style.getPropertyValue("--reader-align"),
+  theme: document.documentElement.dataset.theme
 });
 
-test("configuration can be set before opening a hymn", async ({ page }) => {
+test("reading settings apply on every screen and survive reloads", async ({ page }) => {
   await page.goto("/configuracion");
-  await expect(page.getByRole("heading", { name: "Configuración" })).toBeVisible();
-
   await page.getByRole("button", { name: "Aumentar texto" }).click();
-  await page.getByRole("button", { name: "Izquierda" }).click();
+  await page.getByRole("button", { name: "Centro" }).click();
   await page.getByRole("button", { name: "Oscuro" }).click();
 
-  await page.goto("/himno/normal/1-mas-alla-del-sol");
+  for (const path of ["/", "/indice", "/himno/normal/2-no-quiero-estar-ligado"]) {
+    await page.goto(path);
+    await expect.poll(() => page.evaluate(readerState)).toEqual({ scale: "1.1", align: "center", theme: "dark" });
+  }
 
-  await expect
-    .poll(async () =>
-      page.evaluate(() => ({
-        readerScale: document.documentElement.style.getPropertyValue("--reader-scale"),
-        readerAlign: document.documentElement.style.getPropertyValue("--reader-align"),
-        theme: document.documentElement.dataset.theme,
-        stored: window.localStorage.getItem("himnario:v1:settings")
-      }))
-    )
-    .toMatchObject({
-      readerScale: "1.05",
-      readerAlign: "left",
-      theme: "dark",
-      stored: JSON.stringify({ textScale: 1.05, theme: "dark", lyricAlign: "left" })
-    });
+  await page.getByRole("button", { name: "Letra" }).click();
+  await page.getByRole("button", { name: "Restablecer tamaño de texto" }).click();
+  await expect.poll(() => page.evaluate(readerState)).toMatchObject({ scale: "1" });
+});
+
+test("the chorus can be shown as it is sung", async ({ page }) => {
+  await page.goto("/himno/normal/1-mas-alla-del-sol");
+  const chorus = page.getByRole("heading", { name: "Coro" });
+  await expect(chorus).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Letra" }).click();
+  await page.getByRole("button", { name: "Como se canta" }).click();
+
+  await expect(chorus).toHaveCount(3);
+});
+
+test("turning pages keeps back pointing at where the reader came from", async ({ page }) => {
+  await page.goto("/coleccion/normal");
+  await page.getByRole("link", { name: /Más Allá Del Sol/i }).click();
+  await expect(page).toHaveURL("/himno/normal/1-mas-alla-del-sol");
+  await page.getByRole("link", { name: /Siguiente/ }).click();
+  await expect(page).toHaveURL("/himno/normal/2-no-quiero-estar-ligado");
+
+  await page.goBack();
+  await expect(page).toHaveURL("/coleccion/normal");
+});
+
+test("jumps to another number from the reader", async ({ page }) => {
+  await page.goto("/himno/normal/1-mas-alla-del-sol");
+  await page.getByRole("button", { name: "Ir a" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ir al himno" });
+  await dialog.getByRole("button", { name: "3", exact: true }).click();
+  await dialog.getByRole("button", { name: "Abrir" }).click();
+
+  await expect(page).toHaveURL("/himno/normal/3-veremos-al-rey");
+});
+
+test("builds a service list and downloads it", async ({ page }) => {
+  for (const slug of ["1-mas-alla-del-sol", "2-no-quiero-estar-ligado"]) {
+    await page.goto(`/himno/normal/${slug}`);
+    await page.getByRole("button", { name: "Mi culto" }).click();
+  }
+
+  await page.goto("/culto");
+  const items = page.getByRole("list", { name: "Lista del culto" }).getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await page.getByRole("button", { name: "Subir No Quiero Estar Ligado" }).click();
+  await expect(items.first()).toContainText("No Quiero Estar Ligado");
+
+  await page.getByRole("button", { name: "Descargar para proyectar" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^OpenSong/ }).click();
+  expect((await download).suggestedFilename()).toBe("Lista del culto - OpenSong.zip");
+});
+
+test("downloads a single hymn as a text file", async ({ page }) => {
+  await page.goto("/himno/normal/1-mas-alla-del-sol");
+  await page.getByRole("button", { name: "Bajar" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^Texto/ }).click();
+
+  expect((await download).suggestedFilename()).toBe("001 Más Allá Del Sol.txt");
+});
+
+test("old favorites links land on the favorites tab", async ({ page }) => {
+  await page.goto("/favoritos");
+
+  await expect(page).toHaveURL("/culto?ver=favoritos");
+  await expect(page.getByRole("button", { name: "Favoritos" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("configuration shows info link rows", async ({ page }) => {
@@ -246,8 +266,8 @@ test("hymn pages expose a clean canonical, unique og image, and next hymn link",
   expect(html).not.toContain("Requires JavaScript");
 });
 
-test("home page links to individual hymns", async ({ page }) => {
-  await page.goto("/");
+test("the alphabetical index links to individual hymns", async ({ page }) => {
+  await page.goto("/indice");
 
   await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toHaveAttribute(
     "href",
@@ -262,6 +282,8 @@ test("sitemap includes hymns and collection pagination", async ({ request }) => 
   expect(response.status()).toBe(200);
   expect(body).toContain("/himno/normal/1-mas-alla-del-sol");
   expect(body).toContain("/coleccion/normal/2");
+  expect(body).toContain("/indice");
+  expect(body).not.toContain("/culto");
   expect(body).not.toContain("/buscar");
   expect(body).not.toContain("pagina=");
 });

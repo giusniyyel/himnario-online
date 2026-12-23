@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { CollectionStructuredData } from "@/components/seo/CollectionStructuredData";
-import { CollectionPage } from "@/features/hymnal/CollectionPage";
+import { CollectionPage } from "@/features/index/CollectionPage";
 import { collections, getHymnsByCollection, hymns, isHymnCollection } from "@/lib/hymns/data";
 import { toHymnListItems } from "@/lib/hymns/list-item";
-import { buildCollectionStaticParams, paginateItems, resolveCollectionPageParam } from "@/lib/hymns/pagination";
+import { buildCollectionStaticParams, HYMNS_PER_PAGE, paginateItems, resolveCollectionPageParam } from "@/lib/hymns/pagination";
 import { getCollectionPageHref } from "@/lib/hymns/urls";
 import { createPageMetadata } from "@/lib/site-metadata";
 
@@ -75,14 +75,11 @@ export default async function HymnCollectionRoute({
       <CollectionPage
         collection={info}
         hymns={listItems}
-        totalHymns={collectionHymns.length}
-        pagination={{
-          currentPage: paged.currentPage,
-          totalPages: paged.totalPages,
-          startItem: paged.startItem,
-          endItem: paged.endItem,
-          collection
-        }}
+        currentPage={paged.currentPage}
+        ranges={Array.from({ length: paged.totalPages }, (_, index) => {
+          const items = collectionHymns.slice(index * HYMNS_PER_PAGE, (index + 1) * HYMNS_PER_PAGE);
+          return `${items[0].number}–${items[items.length - 1].number}`;
+        })}
       />
     </>
   );

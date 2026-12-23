@@ -21,7 +21,7 @@ export function createRobotsConfig({
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/favoritos", "/configuracion"]
+      disallow: ["/configuracion"]
     },
     sitemap: `${siteUrl}/sitemap.xml`
   };

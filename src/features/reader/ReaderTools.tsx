@@ -1,7 +1,8 @@
 "use client";
 
-import { ALargeSmall, Check, Copy, Heart, ListPlus, ListCheck, Share2 } from "lucide-react";
+import { ALargeSmall, Check, Copy, Download, Heart, ListPlus, ListCheck, Share2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { DownloadSheet } from "@/components/export/DownloadSheet";
 import { ReadingSettingsControls } from "@/components/preferences/ReadingSettingsControls";
 import { Sheet } from "@/components/ui/Sheet";
 import { useFavorites, useServiceList } from "@/hooks/use-user-data";
@@ -15,6 +16,7 @@ export function ReaderTools({ hymn }: { hymn: Hymn }) {
   const isFavorite = useFavorites().includes(hymn.id);
   const inList = useServiceList().includes(hymn.id);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   useWakeLock();
 
@@ -50,7 +52,7 @@ export function ReaderTools({ hymn }: { hymn: Hymn }) {
 
   return (
     <>
-      <div role="group" aria-label="Acciones del himno" className="grid grid-cols-5 gap-1">
+      <div role="group" aria-label="Acciones del himno" className="grid grid-cols-6 gap-1">
         <Tool label="Letra" onClick={() => setSettingsOpen(true)}>
           <ALargeSmall aria-hidden="true" className="size-5" />
         </Tool>
@@ -67,6 +69,9 @@ export function ReaderTools({ hymn }: { hymn: Hymn }) {
         <Tool label={copied ? "Copiado" : "Copiar"} onClick={copy}>
           {copied ? <Check aria-hidden="true" className="size-5" /> : <Copy aria-hidden="true" className="size-5" />}
         </Tool>
+        <Tool label="Bajar" onClick={() => setDownloadOpen(true)}>
+          <Download aria-hidden="true" className="size-5" />
+        </Tool>
         <Tool label="Compartir" onClick={share}>
           <Share2 aria-hidden="true" className="size-5" />
         </Tool>
@@ -74,6 +79,13 @@ export function ReaderTools({ hymn }: { hymn: Hymn }) {
       <span className="sr-only" role="status">
         {copied ? "Letra copiada al portapapeles" : ""}
       </span>
+
+      <DownloadSheet
+        open={downloadOpen}
+        onClose={() => setDownloadOpen(false)}
+        ids={[hymn.id]}
+        name={`${hymn.number}${hymn.suffix} ${hymn.displayTitle}`}
+      />
 
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Ajustes de lectura">
         <ReadingSettingsControls />
@@ -98,7 +110,7 @@ function Tool({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold text-[var(--on-surface-variant)] hover:bg-[var(--surface-low)] aria-pressed:bg-[var(--surface-low)] aria-pressed:text-[var(--on-surface)]"
+      className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.7rem] font-semibold text-[var(--on-surface-variant)] hover:bg-[var(--surface-low)] aria-pressed:bg-[var(--surface-low)] aria-pressed:text-[var(--on-surface)]"
     >
       {children}
       {label}

@@ -14,6 +14,8 @@ export function buildSitemapEntries({
 }): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl}/indice`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${siteUrl}/exportar`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/acerca`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/privacidad`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${siteUrl}/terminos`, changeFrequency: "monthly", priority: 0.3 }

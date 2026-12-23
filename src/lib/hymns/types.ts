@@ -29,13 +29,8 @@ export type HymnListItem = Pick<Hymn, "id" | "collection" | "number" | "suffix" 
   excerpt: string;
 };
 
-export type SearchMode = "todo" | "titulos" | "numeros" | "letras";
-
 export type SearchResult = {
   hymn: Hymn;
-  titleMatched: boolean;
-  numberMatched: boolean;
-  lyricExcerpt: string;
   lyricSnippet: SearchLyricSnippet | null;
 };
 

@@ -1,0 +1,217 @@
+/*
+ * Served at /sw.js by src/app/sw.js/route.ts, which sets VERSION per deploy.
+ * The whole hymnal is stored, pages are served from the cache first, and a new
+ * version never takes over until the reader accepts it.
+ */
+const VERSION = "__VERSION__";
+const PREFIX = "himnario-";
+const CACHE_NAME = `${PREFIX}${VERSION}`;
+const CORE_URLS = ["/", "/buscar", "/culto", "/hymns.json", "/offline.html", "/precache-urls.json"];
+const BATCH_SIZE = 8;
+const RSC_TIMEOUT_MS = 3000;
+
+let syncing = null;
+
+self.addEventListener("install", (event) => {
+  const isUpdate = Boolean(self.registration.active);
+
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const missingCore = await storeAll(cache, CORE_URLS);
+      const missing = missingCore + (await sync());
+
+      // An update must be complete before it may replace a working offline copy.
+      if (missingCore > 0 || (isUpdate && missing > 0)) {
+        throw new Error("Precache incomplete");
+      }
+    })
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)))
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  } else if (event.data?.type === "SYNC") {
+    event.waitUntil(sync());
+  }
+});
+
+/** Stores whatever is still missing and reports progress. Resolves to the number that failed. */
+function sync() {
+  syncing ??= (async () => {
+    const cache = await caches.open(CACHE_NAME);
+    let urls;
+
+    try {
+      const response = (await cache.match("/precache-urls.json")) ?? (await fetch("/precache-urls.json"));
+      urls = await response.json();
+    } catch {
+      await report(0, 0, 1);
+      return 1;
+    }
+
+    const failed = await storeAll(cache, urls, (done, failures) => report(done, urls.length, failures));
+    await report(urls.length, urls.length, failed);
+    return failed;
+  })().finally(() => {
+    syncing = null;
+  });
+
+  return syncing;
+}
+
+async function report(done, total, failed) {
+  const clients = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
+  clients.forEach((client) => client.postMessage({ type: "STATUS", done, total, failed }));
+}
+
+/** Downloads `urls` and every build file they refer to. */
+async function storeAll(cache, urls, onProgress) {
+  const seen = new Set(urls);
+  const assets = [];
+  let failed = 0;
+  let done = 0;
+
+  async function store(url) {
+    try {
+      let response = await cache.match(url);
+
+      if (!response) {
+        // Build files are content-hashed, so a copy from the previous version is still good.
+        response = url.startsWith("/_next/static/") ? await caches.match(url) : undefined;
+        response ??= await fetch(url, { cache: "reload" });
+
+        if (!response.ok) {
+          throw new Error(`${response.status} ${url}`);
+        }
+
+        await cache.put(url, response.clone());
+      }
+
+      for (const asset of await findAssets(url, response)) {
+        if (!seen.has(asset)) {
+          seen.add(asset);
+          assets.push(asset);
+        }
+      }
+    } catch {
+      failed += 1;
+    }
+  }
+
+  for (let start = 0; start < urls.length; start += BATCH_SIZE) {
+    const batch = urls.slice(start, start + BATCH_SIZE);
+    await Promise.all(batch.map(store));
+    done += batch.length;
+    await onProgress?.(Math.min(done, urls.length - 1), failed);
+  }
+
+  while (assets.length > 0) {
+    await Promise.all(assets.splice(0, BATCH_SIZE).map(store));
+  }
+
+  return failed;
+}
+
+/** Scripts, styles and fonts named by a page, a script (lazy chunks) or a stylesheet. */
+async function findAssets(url, response) {
+  const type = response.headers.get("content-type") ?? "";
+
+  if (!/html|javascript|css/.test(type)) {
+    return [];
+  }
+
+  const text = await response.clone().text();
+  const found = new Set();
+
+  for (const [, path] of text.matchAll(/(?:\/_next\/)?(static\/(?:chunks|media|css)\/[\w.~%/-]+\.(?:js|css|woff2))/g)) {
+    found.add(`/_next/${path}`);
+  }
+
+  if (type.includes("css")) {
+    for (const [, path] of text.matchAll(/url\(\s*["']?(\.\.\/[^"')\s]+)/g)) {
+      found.add(new URL(path, new URL(url, self.location.origin)).pathname);
+    }
+  }
+
+  return [...found];
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  if (request.method !== "GET" || url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Client-side navigation data. On a dead or very slow network, fail fast so
+  // the router falls back to loading the stored page.
+  if (request.headers.get("RSC") || url.searchParams.has("_rsc")) {
+    event.respondWith(fetchWithTimeout(request, RSC_TIMEOUT_MS).catch(() => Response.error()));
+    return;
+  }
+
+  if (request.mode === "navigate") {
+    event.respondWith(respondToNavigation(request, url));
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(cacheFirst(request, true));
+    return;
+  }
+
+  event.respondWith(cacheFirst(request, false));
+});
+
+function fetchWithTimeout(request, timeout) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+async function respondToNavigation(request, url) {
+  const cache = await caches.open(CACHE_NAME);
+  // `?pagina=` is an old link the server redirects; everything else ignores its query offline.
+  const cached = url.searchParams.has("pagina") ? undefined : await cache.match(url.pathname);
+
+  if (cached) {
+    return cached;
+  }
+
+  try {
+    return await fetch(request);
+  } catch {
+    return (await cache.match(url.pathname)) ?? (await cache.match("/offline.html")) ?? Response.error();
+  }
+}
+
+async function cacheFirst(request, keep) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreVary: true });
+
+  if (cached) {
+    return cached;
+  }
+
+  const response = await fetch(request);
+
+  if (keep && response.ok) {
+    await cache.put(request, response.clone());
+  }
+
+  return response;
+}

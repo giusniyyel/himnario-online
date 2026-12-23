@@ -8,6 +8,9 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  async redirects() {
+    return [{ source: "/favoritos", destination: "/culto?ver=favoritos", permanent: true }];
+  },
   async headers() {
     return [
       {
@@ -23,7 +26,7 @@ const nextConfig = {
       },
       {
         source: "/hymns.json",
-        headers: [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }]
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }]
       }
     ];
   }

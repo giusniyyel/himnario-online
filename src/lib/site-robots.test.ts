@@ -6,7 +6,7 @@ describe("createRobotsConfig", () => {
       rules: {
         userAgent: "*",
         allow: "/",
-        disallow: ["/favoritos", "/configuracion"]
+        disallow: ["/configuracion"]
       },
       sitemap: "https://himnario.giusniyyel.dev/sitemap.xml"
     });

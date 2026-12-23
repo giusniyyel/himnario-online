@@ -1,4 +1,4 @@
-import { searchHymns } from "./search";
+import { buildSearchIndex, searchHymns } from "./search";
 import type { Hymn } from "./types";
 
 const hymns: Hymn[] = [
@@ -85,80 +85,60 @@ const hymns: Hymn[] = [
   }
 ];
 
+
+function makeHymn(number: number, suffix = ""): Hymn {
+  return { ...hymns[0], id: `normal:${number}${suffix}`, number, suffix, title: `HIMNO ${suffix}`, sections: [] };
+}
+
 describe("searchHymns", () => {
+  const index = buildSearchIndex(hymns);
+  const ids = (query: string) => searchHymns(index, query).map((result) => result.hymn.id);
+
   it("matches title text without accents", () => {
-    expect(searchHymns(hymns, "mas alla", "titulos")[0]?.hymn.id).toBe("normal:1-mas-alla-del-sol");
+    expect(ids("mas alla")[0]).toBe("normal:1-mas-alla-del-sol");
   });
 
-  it("does not show lyric snippets in title mode", () => {
-    const results = searchHymns(hymns, "rey", "titulos");
+  it("returns nothing for an empty query", () => {
+    expect(ids("  ¿? ")).toEqual([]);
+  });
 
-    expect(results.map((result) => result.hymn.id)).toEqual([
-      "special:15-cristo-mi-rey",
-      "normal:96-el-es-el-rey"
+  it("lists the exact number first, then suffixes, then longer numbers", () => {
+    const numbers = buildSearchIndex([makeHymn(130), makeHymn(13, "A"), makeHymn(13)]);
+
+    expect(searchHymns(numbers, "13").map((result) => result.hymn.id)).toEqual([
+      "normal:13",
+      "normal:13A",
+      "normal:130"
     ]);
-    expect(results.every((result) => result.titleMatched)).toBe(true);
-    expect(results.every((result) => result.lyricSnippet === null)).toBe(true);
   });
 
-  it("matches numbers", () => {
-    expect(searchHymns(hymns, "15", "numeros")[0]?.hymn.id).toBe("special:15-cristo-mi-rey");
+  it("finds suffixed numbers, including ordinal suffixes", () => {
+    const numbers = buildSearchIndex([makeHymn(114, "A"), makeHymn(261, "ª")]);
+
+    expect(searchHymns(numbers, "114a").map((result) => result.hymn.id)).toEqual(["normal:114A"]);
+    expect(searchHymns(numbers, "261").map((result) => result.hymn.id)).toEqual(["normal:261ª"]);
   });
 
-  it("matches lyric text without accents", () => {
-    const result = searchHymns(hymns, "mansion", "letras")[0];
-
-    expect(result?.lyricExcerpt).toBe("tengo mi mansión");
-    expect(result?.lyricSnippet).toMatchObject({
-      sectionLabel: "Estrofa 1",
-      lines: [[{ text: "tengo mi ", highlighted: false }, { text: "mansión", highlighted: true }]]
-    });
-  });
-
-  it("matches Spanish diacritics when the query omits them", () => {
-    const results = searchHymns(hymns, "cantamelas jesus senor", "letras");
-
-    expect(results[0]?.hymn.id).toBe("normal:21-bellas-palabras");
-    expect(results[0]?.lyricSnippet?.lines[0]).toEqual([
-      { text: "Oh, ", highlighted: false },
-      { text: "cántamelas", highlighted: true },
-      { text: " otra vez. Habla ", highlighted: false },
-      { text: "Jesús", highlighted: true },
-      { text: ", ", highlighted: false },
-      { text: "Señor", highlighted: true },
-      { text: ".", highlighted: false }
-    ]);
+  it("matches a word that is still being typed", () => {
+    expect(ids("mans")).toContain("normal:1-mas-alla-del-sol");
   });
 
   it("does not match short words inside larger words", () => {
-    const results = searchHymns(hymns, "el es el rey", "letras");
-
-    expect(results.map((result) => result.hymn.id)).toContain("normal:96-el-es-el-rey");
-    expect(results.map((result) => result.hymn.id)).not.toContain("normal:95-cuando-andemos-con-dios");
+    expect(ids("el es el rey")).toContain("normal:96-el-es-el-rey");
+    expect(ids("el es el rey")).not.toContain("normal:95-cuando-andemos-con-dios");
   });
 
-  it("only returns lyric-mode results that can show a lyric snippet", () => {
-    const results = searchHymns(hymns, "cristo rey", "letras");
-
-    expect(results.map((result) => result.hymn.id)).not.toContain("special:15-cristo-mi-rey");
-    expect(results.every((result) => result.lyricSnippet !== null)).toBe(true);
+  it("matches a phrase that spans two lines", () => {
+    expect(ids("de mi vida entonces jesus")).toEqual(["normal:96-el-es-el-rey"]);
   });
 
-  it("highlights only complete matching words", () => {
-    const result = searchHymns(hymns, "el es el rey", "letras").find(
-      (searchResult) => searchResult.hymn.id === "normal:96-el-es-el-rey"
-    );
+  it("highlights the matching words and keeps the original spelling", () => {
+    const result = searchHymns(index, "cantamelas jesus senor")[0];
 
-    expect(result?.lyricSnippet?.lines[0]).toEqual([
-      { text: "Él", highlighted: true },
-      { text: " ", highlighted: false },
-      { text: "es", highlighted: true },
-      { text: " ", highlighted: false },
-      { text: "el", highlighted: true },
-      { text: " ", highlighted: false },
-      { text: "Rey", highlighted: true },
-      { text: " de mi vida.", highlighted: false }
+    expect(result.lyricSnippet?.lines[0].filter((part) => part.highlighted).map((part) => part.text)).toEqual([
+      "cántamelas",
+      "Jesús",
+      "Señor"
     ]);
-    expect(result?.lyricSnippet?.lines[1]).toEqual([{ text: "Entonces Jesús nos guía.", highlighted: false }]);
   });
 });

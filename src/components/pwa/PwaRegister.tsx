@@ -1,68 +1,104 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { setOfflineStatus, syncOfflineCopy } from "@/services/offline/offline-status";
 
 export function PwaRegister() {
+  const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+
   useEffect(() => {
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") {
       return;
     }
 
     let registration: ServiceWorkerRegistration | undefined;
-    let refreshing = false;
 
-    const onControllerChange = () => {
-      if (refreshing) {
+    function onMessage(event: MessageEvent) {
+      if (event.data?.type !== "STATUS") {
         return;
       }
 
-      refreshing = true;
-      window.location.reload();
-    };
+      const { done, total, failed } = event.data;
 
-    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
-
-    const register = async () => {
-      try {
-        registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-
-        registration.addEventListener("updatefound", () => {
-          const newWorker = registration?.installing;
-          if (!newWorker) {
-            return;
-          }
-
-          newWorker.addEventListener("statechange", () => {
-            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-              newWorker.postMessage({ type: "SKIP_WAITING" });
-            }
-          });
-        });
-
-        await registration.update();
-      } catch {
-        // The app still works online if service worker registration fails.
+      if (total > 0 && done < total) {
+        setOfflineStatus({ state: "saving", done, total });
+      } else if (failed > 0) {
+        setOfflineStatus({ state: "incomplete" });
+      } else {
+        setOfflineStatus({ state: "ready" });
+        // Ask the browser not to evict the hymnal when storage runs low.
+        void navigator.storage?.persist?.();
       }
-    };
+    }
 
-    const checkForUpdates = () => {
-      void registration?.update();
-    };
+    function watch(worker: ServiceWorker | null) {
+      worker?.addEventListener("statechange", () => {
+        // With a controller already in place, "installed" means an update is waiting.
+        if (worker.state === "installed" && navigator.serviceWorker.controller) {
+          setWaiting(worker);
+        }
+      });
+    }
 
+    function checkForUpdate() {
+      if (document.visibilityState === "visible") {
+        registration?.update().catch(() => {});
+      }
+    }
+
+    async function register() {
+      try {
+        registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          setWaiting(registration.waiting);
+        }
+
+        watch(registration.installing);
+        registration.addEventListener("updatefound", () => watch(registration?.installing ?? null));
+        await syncOfflineCopy();
+      } catch {
+        // The app still works online without a service worker.
+      }
+    }
+
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    document.addEventListener("visibilitychange", checkForUpdate);
+    window.addEventListener("online", syncOfflineCopy);
     void register();
 
-    window.addEventListener("focus", checkForUpdates);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        checkForUpdates();
-      }
-    });
-
     return () => {
-      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
-      window.removeEventListener("focus", checkForUpdates);
+      navigator.serviceWorker.removeEventListener("message", onMessage);
+      document.removeEventListener("visibilitychange", checkForUpdate);
+      window.removeEventListener("online", syncOfflineCopy);
     };
   }, []);
 
-  return null;
+  function update() {
+    navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+    waiting?.postMessage({ type: "SKIP_WAITING" });
+  }
+
+  if (!waiting) {
+    return null;
+  }
+
+  return (
+    <div
+      role="status"
+      className="fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-[480px] items-center gap-2 rounded-2xl bg-[var(--primary)] p-3 pl-4 text-sm text-[var(--on-primary)] shadow-lg lg:bottom-4"
+    >
+      <span className="flex-1">Hay una versión nueva.</span>
+      <button type="button" onClick={() => setWaiting(null)} className="min-h-11 px-3 font-bold">
+        Después
+      </button>
+      <button
+        type="button"
+        onClick={update}
+        className="min-h-11 rounded-xl bg-[var(--secondary-container)] px-4 font-extrabold text-[var(--on-gold)]"
+      >
+        Actualizar
+      </button>
+    </div>
+  );
 }

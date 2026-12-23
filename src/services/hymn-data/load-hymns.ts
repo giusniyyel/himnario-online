@@ -1,6 +1,10 @@
 import type { Hymn } from "@/lib/hymns/types";
 
 let pending: Promise<Hymn[]> | null = null;
+let loaded: Hymn[] | null = null;
+
+/** Already fetched data, so a screen returned to can render complete and keep its scroll position. */
+export const getLoadedHymns = () => loaded;
 
 /** The full hymnal, fetched once and only when a feature needs it (search, jump, export). */
 export function loadHymns() {
@@ -11,7 +15,7 @@ export function loadHymns() {
       }
       return response.json() as Promise<{ hymns: Hymn[] }>;
     })
-    .then((data) => data.hymns)
+    .then((data) => (loaded = data.hymns))
     .catch((error: unknown) => {
       pending = null;
       throw error;

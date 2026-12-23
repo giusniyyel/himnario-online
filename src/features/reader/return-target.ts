@@ -17,7 +17,7 @@ export function getReturnTargetFrom(
 ): HymnReturnTarget {
   return {
     href: sourceHref,
-    label: source === "catalog" ? collections[hymn.collection].label : sourceLabels[source],
+    label: source !== "catalog" ? sourceLabels[source] : sourceHref === "/indice" ? "Índice" : collections[hymn.collection].label,
     source,
     preferHistory: true
   };

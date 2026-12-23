@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
+import { OfflineStatusNote } from "@/components/pwa/OfflineStatusNote";
 import type { HymnListItem } from "@/lib/hymns/types";
 import { getCollectionPath } from "@/lib/hymns/urls";
 import { HomeKeypad } from "./HomeKeypad";
@@ -39,6 +40,8 @@ export function HomePage({ hymns }: { hymns: HymnListItem[] }) {
             </OfflineAwareLink>
           ))}
         </nav>
+
+        <OfflineStatusNote />
       </div>
     </div>
   );

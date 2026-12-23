@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { Hymn } from "@/lib/hymns/types";
-import { loadHymns } from "@/services/hymn-data/load-hymns";
+import { getLoadedHymns, loadHymns } from "@/services/hymn-data/load-hymns";
 
 export function useHymns(enabled = true) {
-  const [hymns, setHymns] = useState<Hymn[] | null>(null);
+  const [hymns, setHymns] = useState<Hymn[] | null>(getLoadedHymns);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
