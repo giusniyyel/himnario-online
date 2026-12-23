@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookOpen, Code2, Info, MonitorSmartphone } from "lucide-react";
-import { settingsCardClassName } from "@/features/hymnal/settings-card";
+import { settingsCardClassName } from "@/components/ui/settings-card";
 import { appInfo } from "@/lib/app-info";
 import { site } from "@/lib/site-metadata";
 import { CongregationCard } from "./CongregationCard";

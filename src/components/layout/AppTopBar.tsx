@@ -1,48 +1,43 @@
+"use client";
+
+import { Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
-import { BookOpen, Heart, Search, Settings } from "lucide-react";
+import { navigationItems } from "./navigation-items";
 
 export function AppTopBar() {
+  const pathname = usePathname();
+
   return (
     <header className="top-app-bar fixed inset-x-0 top-0 z-50 bg-[var(--primary)] text-[var(--on-primary)] shadow-sm">
-      <div className="mx-auto flex h-16 w-full max-w-[720px] items-center justify-between px-4">
-        <OfflineAwareLink
-          href="/"
-          aria-label="Biblioteca"
-          className="flex size-11 items-center justify-center rounded-full transition hover:bg-white/10 active:scale-95"
-        >
-          <BookOpen aria-hidden="true" className="size-6" />
-        </OfflineAwareLink>
-        <div className="min-w-0 flex-1 px-3 text-center">
-          <p className="truncate text-xl font-extrabold leading-6 tracking-normal md:text-2xl">
-            Himnario Rayos de Esperanza
-          </p>
-          <p className="truncate text-[0.65rem] font-extrabold uppercase tracking-[0.22em] text-white/75 md:text-xs">
+      <div className="mx-auto flex h-14 w-full max-w-[960px] items-center gap-3 px-4">
+        <OfflineAwareLink href="/" className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+          <span className="lyric-font truncate text-lg font-bold leading-6">Himnario Rayos de Esperanza</span>
+          <span className="truncate text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[var(--secondary-fixed-dim)]">
             Iglesia de Dios en México
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
-          <OfflineAwareLink
-            href="/buscar"
-            aria-label="Buscar himnos"
-            className="hidden size-11 items-center justify-center rounded-full transition hover:bg-white/10 active:scale-95 lg:flex"
-          >
-            <Search aria-hidden="true" className="size-5" />
-          </OfflineAwareLink>
-          <OfflineAwareLink
-            href="/favoritos"
-            aria-label="Favoritos"
-            className="hidden size-11 items-center justify-center rounded-full transition hover:bg-white/10 active:scale-95 lg:flex"
-          >
-            <Heart aria-hidden="true" className="size-5" />
-          </OfflineAwareLink>
-          <OfflineAwareLink
-            href="/configuracion"
-            aria-label="Configuración"
-            className="flex size-11 items-center justify-center rounded-full transition hover:bg-white/10 active:scale-95"
-          >
-            <Settings aria-hidden="true" className="size-5" />
-          </OfflineAwareLink>
-        </div>
+          </span>
+        </OfflineAwareLink>
+
+        <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
+          {navigationItems.map((item) => (
+            <OfflineAwareLink
+              key={item.href}
+              href={item.href}
+              aria-current={item.matches(pathname) ? "page" : undefined}
+              className="flex min-h-11 items-center rounded-full px-4 text-sm font-bold hover:bg-white/10 aria-[current=page]:bg-white/15"
+            >
+              {item.label}
+            </OfflineAwareLink>
+          ))}
+        </nav>
+
+        <OfflineAwareLink
+          href="/configuracion"
+          aria-label="Configuración"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
+        >
+          <Settings aria-hidden="true" className="size-5" />
+        </OfflineAwareLink>
       </div>
     </header>
   );

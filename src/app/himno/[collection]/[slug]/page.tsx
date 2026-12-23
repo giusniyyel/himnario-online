@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 import { HymnStructuredData } from "@/components/seo/HymnStructuredData";
-import { HymnReaderPage } from "@/features/hymnal/HymnReaderPage";
-import { getHymnReturnTarget } from "@/features/hymnal/hymn-return-target";
+import { ReaderPage } from "@/features/reader/ReaderPage";
 import { collections, getHymn, getHymnsByCollection, hymns } from "@/lib/hymns/data";
-import { getAdjacentHymns } from "@/lib/hymns/pagination";
-import { getHymnPath } from "@/lib/hymns/urls";
+import { getAdjacentHymns, HYMNS_PER_PAGE } from "@/lib/hymns/pagination";
+import { getCollectionPageHref, getHymnPath } from "@/lib/hymns/urls";
 import { createHymnMetadata } from "@/lib/site-metadata";
 
 export const dynamicParams = false;
@@ -44,13 +43,20 @@ export default async function HymnRoute({ params }: { params: Promise<{ collecti
   }
 
   const collectionLabel = collections[hymn.collection]?.label ?? "Himnario";
-  const returnTarget = getHymnReturnTarget(hymn, {});
-  const { previous, next } = getAdjacentHymns(getHymnsByCollection(hymn.collection), hymn.id);
+  const siblings = getHymnsByCollection(hymn.collection);
+  const { previous, next } = getAdjacentHymns(siblings, hymn.id);
+  // Opened directly, "back" goes to the index page that lists this hymn.
+  const returnTarget = {
+    href: getCollectionPageHref(hymn.collection, Math.floor(siblings.indexOf(hymn) / HYMNS_PER_PAGE) + 1),
+    label: collectionLabel,
+    source: "collection" as const,
+    preferHistory: false
+  };
 
   return (
     <>
       <HymnStructuredData hymn={hymn} collectionLabel={collectionLabel} />
-      <HymnReaderPage hymn={hymn} returnTarget={returnTarget} previous={previous} next={next} />
+      <ReaderPage hymn={hymn} returnTarget={returnTarget} previous={previous} next={next} />
     </>
   );
 }

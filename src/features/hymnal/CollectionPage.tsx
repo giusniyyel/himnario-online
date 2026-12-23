@@ -2,8 +2,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
 import type { HymnCollection, HymnListItem } from "@/lib/hymns/types";
 import { getCollectionPageHref } from "@/lib/hymns/urls";
-import { HymnLink } from "./HymnLink";
-import { SearchField } from "./SearchField";
+import { HymnRow } from "@/components/hymn/HymnRow";
+import { SearchField } from "@/components/search/SearchField";
 
 type CollectionPagination = {
   currentPage: number;
@@ -40,7 +40,7 @@ export function CollectionPage({
 
       <section className="space-y-3" aria-label={collection.label}>
         {hymns.map((hymn) => (
-          <HymnLink
+          <HymnRow
             key={hymn.id}
             hymn={hymn}
             source={{

@@ -4,29 +4,25 @@ import { useEffect, useState } from "react";
 import type { Hymn } from "@/lib/hymns/types";
 import { getHymnPath } from "@/lib/hymns/urls";
 import { readReturnNavigationIntent } from "@/services/local-storage/return-navigation";
-import { getHymnReturnTarget } from "./hymn-return-target";
 import { type HymnReturnTarget, ReaderReturnLink } from "./ReaderReturnLink";
+import { getReturnTargetFrom } from "./return-target";
 
-export function HymnReturnNav({ hymn, fallback }: { hymn: Hymn; fallback: HymnReturnTarget }) {
+export function ReturnNav({ hymn, fallback }: { hymn: Pick<Hymn, "collection" | "slug">; fallback: HymnReturnTarget }) {
   const [target, setTarget] = useState(fallback);
+  const { collection, slug } = hymn;
 
   useEffect(() => {
     queueMicrotask(() => {
       const intent = readReturnNavigationIntent();
 
-      if (!intent) {
-        return;
+      if (intent) {
+        setTarget({
+          ...getReturnTargetFrom({ collection }, intent.source, intent.sourceHref),
+          preferHistory: intent.targetHref.split("?")[0] === getHymnPath({ collection, slug })
+        });
       }
-
-      setTarget({
-        ...getHymnReturnTarget(hymn, {
-          from: intent.source,
-          sourceHref: intent.sourceHref
-        }),
-        preferHistory: intent.targetHref.split("?")[0] === getHymnPath(hymn)
-      });
     });
-  }, [hymn]);
+  }, [collection, slug]);
 
   return <ReaderReturnLink target={target} />;
 }

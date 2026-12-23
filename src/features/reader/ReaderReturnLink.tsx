@@ -51,10 +51,10 @@ export function ReaderReturnLink({ target }: { target: HymnReturnTarget }) {
         clearReturnNavigationIntent();
         router.back();
       }}
-      className="inline-flex items-center gap-2 rounded-full bg-[var(--surface-high)] px-4 py-2 text-sm font-bold text-[var(--accent)]"
+      className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-full bg-[var(--surface-high)] px-4 text-sm font-bold text-[var(--accent)]"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
-      {target.label}
+      <span className="truncate">{target.label}</span>
     </OfflineAwareLink>
   );
 }

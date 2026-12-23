@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
 import type { HymnListItem } from "@/lib/hymns/types";
 import { readUserSettings } from "@/services/local-storage/user-preferences";
-import { HymnLink } from "./HymnLink";
+import { HymnRow } from "@/components/hymn/HymnRow";
 
 export function FavoritesPage({ hymns }: { hymns: HymnListItem[] }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
@@ -36,7 +36,7 @@ export function FavoritesPage({ hymns }: { hymns: HymnListItem[] }) {
       ) : (
         <section className="space-y-3" aria-label="Himnos favoritos">
           {favoriteHymns.map((hymn) => (
-            <HymnLink key={hymn.id} hymn={hymn} source={{ type: "favorites", sourceHref: "/favoritos" }} />
+            <HymnRow key={hymn.id} hymn={hymn} source={{ type: "favorites", sourceHref: "/favoritos" }} />
           ))}
         </section>
       )}

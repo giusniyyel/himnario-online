@@ -1,4 +1,4 @@
-import { ConfigurationPage } from "@/features/hymnal/ConfigurationPage";
+import { ConfigurationPage } from "@/features/settings/ConfigurationPage";
 import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata({

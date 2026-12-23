@@ -6,8 +6,8 @@ import { hymns } from "@/lib/hymns/data";
 import type { SearchMode } from "@/lib/hymns/types";
 import { toHymnListItem } from "@/lib/hymns/list-item";
 import { searchHymns } from "@/lib/hymns/search";
-import { HymnLink } from "./HymnLink";
-import { SearchField } from "./SearchField";
+import { HymnRow } from "@/components/hymn/HymnRow";
+import { SearchField } from "@/components/search/SearchField";
 
 const tabs: Array<{ mode: SearchMode; label: string }> = [
   { mode: "todo", label: "Todo" },
@@ -75,10 +75,9 @@ export function SearchPage() {
         ) : (
           <div className="space-y-3">
             {results.map((result) => (
-              <HymnLink
+              <HymnRow
                 key={result.hymn.id}
                 hymn={toHymnListItem(result.hymn)}
-                excerpt={result.lyricExcerpt}
                 lyricSnippet={result.lyricSnippet}
                 source={{ type: "search", sourceHref }}
               />

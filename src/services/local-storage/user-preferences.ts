@@ -1,118 +1,81 @@
 "use client";
 
+import { MAX_TEXT_SCALE, MIN_TEXT_SCALE, STORAGE_KEYS } from "@/lib/preferences";
+import { createStore } from "./store";
+
 export type ThemePreference = "light" | "dark";
 export type LyricAlignPreference = "left" | "center";
 
-export type LocalUserSettings = {
-  favoriteIds: string[];
-  recentIds: string[];
+export type ReadingSettings = {
   textScale: number;
   theme: ThemePreference;
   lyricAlign: LyricAlignPreference;
-};
-
-const keys = {
-  favorites: "himnario:v1:favorites",
-  recents: "himnario:v1:recents",
-  settings: "himnario:v1:settings"
+  repeatChorus: boolean;
 };
 
 const maxRecentHymns = 8;
 
-const defaults: LocalUserSettings = {
-  favoriteIds: [],
-  recentIds: [],
-  textScale: 1,
-  theme: "light",
-  lyricAlign: "center"
-};
+export const favoritesStore = createStore(STORAGE_KEYS.favorites, parseIds);
+export const recentsStore = createStore(STORAGE_KEYS.recents, parseIds);
+export const serviceListStore = createStore(STORAGE_KEYS.serviceList, parseIds);
+export const settingsStore = createStore(STORAGE_KEYS.settings, parseSettings);
 
-export function readUserSettings(): LocalUserSettings {
-  if (typeof window === "undefined") {
-    return defaults;
-  }
-
+export function readUserSettings() {
   return {
-    favoriteIds: readStringArray(keys.favorites),
-    recentIds: readStringArray(keys.recents),
-    ...readSettingsObject()
+    favoriteIds: favoritesStore.get(),
+    recentIds: recentsStore.get(),
+    ...settingsStore.get()
   };
-}
-
-export function writeFavorites(ids: string[]) {
-  writeJson(keys.favorites, unique(ids));
-}
-
-export function writeRecents(ids: string[]) {
-  writeJson(keys.recents, unique(ids).slice(0, maxRecentHymns));
 }
 
 export function addRecent(id: string) {
-  const current = readUserSettings().recentIds.filter((recentId) => recentId !== id);
-  writeRecents([id, ...current]);
+  recentsStore.set([id, ...recentsStore.get().filter((other) => other !== id)].slice(0, maxRecentHymns));
 }
 
 export function toggleFavorite(id: string) {
-  const current = readUserSettings().favoriteIds;
-  const next = current.includes(id) ? current.filter((favoriteId) => favoriteId !== id) : [id, ...current];
-  writeFavorites(next);
+  const current = favoritesStore.get();
+  const next = current.includes(id) ? current.filter((other) => other !== id) : [id, ...current];
+  favoritesStore.set(next);
   return next;
 }
 
-export function writeReadingSettings(settings: Pick<LocalUserSettings, "textScale" | "theme" | "lyricAlign">) {
-  writeJson(keys.settings, {
-    textScale: clampScale(settings.textScale),
-    theme: settings.theme === "dark" ? "dark" : "light",
-    lyricAlign: settings.lyricAlign === "left" ? "left" : "center"
-  });
+export function toggleServiceHymn(id: string) {
+  const current = serviceListStore.get();
+  serviceListStore.set(current.includes(id) ? current.filter((other) => other !== id) : [...current, id]);
 }
 
-function readSettingsObject(): Pick<LocalUserSettings, "textScale" | "theme" | "lyricAlign"> {
-  const raw = readJson(keys.settings);
+export function moveServiceHymn(id: string, offset: -1 | 1) {
+  const next = [...serviceListStore.get()];
+  const from = next.indexOf(id);
+  const to = from + offset;
 
-  if (!raw || typeof raw !== "object") {
-    return {
-      textScale: defaults.textScale,
-      theme: defaults.theme,
-      lyricAlign: defaults.lyricAlign
-    };
+  if (from < 0 || to < 0 || to >= next.length) {
+    return;
   }
 
-  const settings = raw as Partial<LocalUserSettings>;
+  [next[from], next[to]] = [next[to], next[from]];
+  serviceListStore.set(next);
+}
+
+export function clearServiceList() {
+  serviceListStore.set([]);
+}
+
+export function writeReadingSettings(settings: Partial<ReadingSettings>) {
+  settingsStore.set(parseSettings({ ...settingsStore.get(), ...settings }));
+}
+
+function parseIds(raw: unknown): string[] {
+  return Array.isArray(raw) ? Array.from(new Set(raw.filter((value): value is string => typeof value === "string"))) : [];
+}
+
+function parseSettings(raw: unknown): ReadingSettings {
+  const settings = (raw && typeof raw === "object" ? raw : {}) as Partial<ReadingSettings>;
 
   return {
-    textScale: clampScale(Number(settings.textScale) || defaults.textScale),
+    textScale: Math.min(MAX_TEXT_SCALE, Math.max(MIN_TEXT_SCALE, Number(settings.textScale) || 1)),
     theme: settings.theme === "dark" ? "dark" : "light",
-    lyricAlign: settings.lyricAlign === "left" ? "left" : "center"
+    lyricAlign: settings.lyricAlign === "center" ? "center" : "left",
+    repeatChorus: settings.repeatChorus === true
   };
-}
-
-function readStringArray(key: string) {
-  const raw = readJson(key);
-  return Array.isArray(raw) ? raw.filter((value): value is string => typeof value === "string") : [];
-}
-
-function readJson(key: string): unknown {
-  try {
-    const value = window.localStorage.getItem(key);
-    return value ? JSON.parse(value) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeJson(key: string, value: unknown) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Local storage can be unavailable in private browsing or quota pressure.
-  }
-}
-
-function unique(values: string[]) {
-  return Array.from(new Set(values));
-}
-
-function clampScale(value: number) {
-  return Math.min(1.35, Math.max(0.85, value));
 }

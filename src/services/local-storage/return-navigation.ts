@@ -1,6 +1,8 @@
 "use client";
 
-export type ReturnNavigationSource = "catalog" | "favorites" | "search";
+export type ReturnNavigationSource = "home" | "catalog" | "favorites" | "search" | "service";
+
+const sources: ReturnNavigationSource[] = ["home", "catalog", "favorites", "search", "service"];
 
 export type ReturnNavigationIntent = {
   source: ReturnNavigationSource;
@@ -67,7 +69,7 @@ function readIntent(): ReturnNavigationIntent | null {
     const parsed = JSON.parse(value) as Partial<ReturnNavigationIntent>;
 
     if (
-      (parsed.source === "catalog" || parsed.source === "favorites" || parsed.source === "search") &&
+      sources.includes(parsed.source as ReturnNavigationSource) &&
       typeof parsed.sourceHref === "string" &&
       typeof parsed.targetHref === "string" &&
       typeof parsed.createdAt === "number"

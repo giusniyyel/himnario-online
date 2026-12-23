@@ -1,6 +1,10 @@
 import {
   addRecent,
+  clearServiceList,
+  moveServiceHymn,
   readUserSettings,
+  serviceListStore,
+  toggleServiceHymn,
   toggleFavorite,
   writeReadingSettings
 } from "./user-preferences";
@@ -16,7 +20,7 @@ describe("local user preferences", () => {
       recentIds: [],
       textScale: 1,
       theme: "light",
-      lyricAlign: "center"
+      lyricAlign: "left"
     });
   });
 
@@ -52,9 +56,37 @@ describe("local user preferences", () => {
     writeReadingSettings({ textScale: 3, theme: "dark", lyricAlign: "left" });
 
     expect(readUserSettings()).toMatchObject({
-      textScale: 1.35,
+      textScale: 1.75,
       theme: "dark",
       lyricAlign: "left"
     });
+  });
+});
+
+describe("service list", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("appends, reorders and removes hymns", () => {
+    toggleServiceHymn("a");
+    toggleServiceHymn("b");
+    toggleServiceHymn("c");
+    moveServiceHymn("c", -1);
+    moveServiceHymn("a", -1);
+
+    expect(serviceListStore.get()).toEqual(["a", "c", "b"]);
+
+    toggleServiceHymn("c");
+    expect(serviceListStore.get()).toEqual(["a", "b"]);
+
+    clearServiceList();
+    expect(serviceListStore.get()).toEqual([]);
+  });
+
+  it("ignores corrupted storage", () => {
+    window.localStorage.setItem("himnario:v1:service-list", "{oops");
+
+    expect(serviceListStore.get()).toEqual([]);
   });
 });

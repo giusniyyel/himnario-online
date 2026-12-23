@@ -2,12 +2,9 @@
 
 import { PwaInstallSection } from "@/components/pwa/PwaInstallSection";
 import { ConfigurationInfoLinks } from "./ConfigurationInfoLinks";
-import { ReadingSettingsControls } from "./ReadingSettingsControls";
-import { useReadingPreferences } from "./use-reading-preferences";
+import { ReadingSettingsControls } from "@/components/preferences/ReadingSettingsControls";
 
 export function ConfigurationPage() {
-  const preferences = useReadingPreferences();
-
   return (
     <div className="space-y-7">
       <header className="space-y-3 py-2">
@@ -23,7 +20,7 @@ export function ConfigurationPage() {
       <PwaInstallSection />
 
       <section className="rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-lowest)] p-4 shadow-sm md:p-5">
-        <ReadingSettingsControls {...preferences} />
+        <ReadingSettingsControls />
       </section>
 
       <ConfigurationInfoLinks />
