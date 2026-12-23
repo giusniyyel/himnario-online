@@ -93,6 +93,28 @@ input {
   font-family: var(--font-lyrics), Georgia, serif;
 }
 
+/* Full-bleed home cover. The spread shadow, clipped to the band, cannot cause sideways scroll. */
+.cover-band {
+  margin-top: -1.5rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 0 0 100vmax var(--primary);
+  clip-path: inset(0 -100vmax);
+}
+
+/* The search box stays a light control on the navy cover. */
+.cover-band form {
+  color: var(--on-surface);
+}
+
+.cover-band input:focus-visible {
+  outline-color: var(--secondary-fixed-dim);
+}
+
+[data-theme="dark"] .cover-band input:focus-visible {
+  outline-color: var(--highlight);
+}
+
 .top-app-bar {
   padding-top: env(safe-area-inset-top, 0px);
 }

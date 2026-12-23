@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HymnFinder } from "@/components/search/HymnFinder";
 
 /** Keeps the search in the URL (`/?q=`), so coming back from a hymn shows the same results. */
-export function HomeFinder({ children }: { children: ReactNode }) {
+export function HomeFinder({ cover, children }: { cover: ReactNode; children: ReactNode }) {
   const urlQuery = useSearchParams().get("q") ?? "";
   const written = useRef(urlQuery);
   const [external, setExternal] = useState({ query: urlQuery, version: 0 });
@@ -34,6 +34,7 @@ export function HomeFinder({ children }: { children: ReactNode }) {
       initialQuery={external.query}
       onQueryChange={writeUrl}
       focusOnMount="desktop"
+      cover={cover}
     >
       {children}
     </HymnFinder>

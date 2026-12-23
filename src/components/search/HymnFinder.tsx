@@ -24,6 +24,7 @@ export function HymnFinder({
   onSelect,
   focusOnMount,
   preferred = "normal",
+  cover,
   children
 }: {
   initialQuery?: string;
@@ -34,6 +35,8 @@ export function HymnFinder({
   focusOnMount?: "always" | "desktop";
   /** The collection listed first when both have the typed number. */
   preferred?: HymnCollection;
+  /** Turns the box into a book cover with this title, which gives way to the results while searching. */
+  cover?: ReactNode;
   /** Shown while the box is empty. */
   children?: ReactNode;
 }) {
@@ -95,38 +98,41 @@ export function HymnFinder({
 
   return (
     <div className="space-y-4">
-      <form role="search" action="/" onSubmit={submit} className="relative">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute left-4 top-1/2 size-6 -translate-y-1/2 text-[var(--highlight)]"
-        />
-        <input
-          ref={inputRef}
-          type="search"
-          name="q"
-          value={query}
-          onChange={(event) => change(event.target.value)}
-          onFocus={() => setWanted(true)}
-          autoComplete="off"
-          enterKeyHint="go"
-          aria-label="Buscar himnos"
-          placeholder="Número, título o letra..."
-          className="search-input h-14 w-full rounded-full bg-[var(--surface-lowest)] pl-12 pr-14 text-base shadow-sm ring-1 ring-[var(--outline-variant)]"
-        />
-        {query ? (
-          <button
-            type="button"
-            aria-label="Limpiar búsqueda"
-            onClick={() => {
-              change("");
-              inputRef.current?.focus();
-            }}
-            className="absolute right-2 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </button>
-        ) : null}
-      </form>
+      <div className={cover ? `cover-band ${trimmed ? "pb-4" : "pb-8 pt-4"}` : undefined}>
+        {cover ? <div className={trimmed ? "sr-only" : "mb-6 text-center"}>{cover}</div> : null}
+        <form role="search" action="/" onSubmit={submit} className="relative">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 size-6 -translate-y-1/2 text-[var(--highlight)]"
+          />
+          <input
+            ref={inputRef}
+            type="search"
+            name="q"
+            value={query}
+            onChange={(event) => change(event.target.value)}
+            onFocus={() => setWanted(true)}
+            autoComplete="off"
+            enterKeyHint="go"
+            aria-label="Buscar himnos"
+            placeholder="Número, título o letra..."
+            className="search-input h-14 w-full rounded-full bg-[var(--surface-lowest)] text-[var(--on-surface)] pl-12 pr-14 text-base shadow-sm ring-1 ring-[var(--outline-variant)]"
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Limpiar búsqueda"
+              onClick={() => {
+                change("");
+                inputRef.current?.focus();
+              }}
+              className="absolute right-2 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          ) : null}
+        </form>
+      </div>
 
       {!trimmed ? (
         children

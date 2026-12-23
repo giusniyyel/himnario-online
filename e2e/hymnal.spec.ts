@@ -13,6 +13,16 @@ test("opens a hymn by typing its number and pressing Enter", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/?q=2");
 });
 
+test("shows the book cover, which gives way to results while searching", async ({ page }) => {
+  await page.goto("/");
+  const title = page.getByRole("heading", { level: 1, name: "Himnario Rayos de Esperanza" });
+  await expect(title).toBeInViewport({ ratio: 1 });
+
+  await searchbox(page).fill("rey");
+  await expect(title.locator("..")).toHaveClass("sr-only");
+  await expect(searchbox(page)).toBeFocused();
+});
+
 test("lists every suffixed hymn that shares a number", async ({ page }) => {
   await page.goto("/");
   await searchbox(page).fill("133");

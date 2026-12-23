@@ -7,11 +7,16 @@ import { navigationItems } from "./navigation-items";
 
 export function AppTopBar() {
   const pathname = usePathname();
+  // The home cover already carries the title, and continues the bar's color without a seam.
+  const isHome = pathname === "/";
 
   return (
-    <header className="top-app-bar fixed inset-x-0 top-0 z-50 bg-[var(--primary)] text-[var(--on-primary)] shadow-sm">
+    <header className={`top-app-bar fixed inset-x-0 top-0 z-50 bg-[var(--primary)] text-[var(--on-primary)] ${isHome ? "" : "shadow-sm"}`}>
       <div className="mx-auto flex h-14 w-full max-w-[960px] items-center gap-3 px-4">
-        <OfflineAwareLink href="/" className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+        <OfflineAwareLink
+          href="/"
+          className={`flex min-h-11 min-w-0 flex-1 flex-col justify-center ${isHome ? "invisible" : ""}`}
+        >
           <span className="lyric-font truncate text-lg font-bold leading-6">Himnario Rayos de Esperanza</span>
           <span className="truncate text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[var(--secondary-fixed-dim)]">
             Iglesia de Dios en México
