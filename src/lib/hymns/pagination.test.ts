@@ -1,4 +1,11 @@
-import { getAdjacentHymns, getCollectionPageCount, paginateItems, parsePage } from "./pagination";
+import {
+  buildCollectionStaticParams,
+  getAdjacentHymns,
+  getCollectionPageCount,
+  paginateItems,
+  parsePage,
+  resolveCollectionPageParam
+} from "./pagination";
 
 const items = Array.from({ length: 50 }, (_, index) => ({ id: String(index + 1) }));
 
@@ -33,6 +40,38 @@ describe("paginateItems", () => {
     );
     expect(page.startItem).toBe(25);
     expect(page.endItem).toBe(48);
+  });
+});
+
+describe("resolveCollectionPageParam", () => {
+  it("treats a missing segment as page 1", () => {
+    expect(resolveCollectionPageParam(undefined)).toBe(1);
+    expect(resolveCollectionPageParam([])).toBe(1);
+  });
+
+  it("accepts page 2+", () => {
+    expect(resolveCollectionPageParam(["2"])).toBe(2);
+  });
+
+  it("rejects page 1, junk, and extra segments", () => {
+    expect(resolveCollectionPageParam(["1"])).toBeNull();
+    expect(resolveCollectionPageParam(["abc"])).toBeNull();
+    expect(resolveCollectionPageParam(["2", "3"])).toBeNull();
+  });
+});
+
+describe("buildCollectionStaticParams", () => {
+  it("emits the index route and one param per extra page", () => {
+    const hymns = Array.from({ length: 50 }, (_, index) => ({
+      collection: index < 25 ? ("normal" as const) : ("special" as const)
+    }));
+
+    expect(buildCollectionStaticParams(hymns)).toEqual([
+      { collection: "normal", page: [] },
+      { collection: "normal", page: ["2"] },
+      { collection: "special", page: [] },
+      { collection: "special", page: ["2"] }
+    ]);
   });
 });
 

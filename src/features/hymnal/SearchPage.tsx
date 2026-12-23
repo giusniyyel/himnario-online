@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
 import { hymns } from "@/lib/hymns/data";
 import type { SearchMode } from "@/lib/hymns/types";
+import { toHymnListItem } from "@/lib/hymns/list-item";
 import { searchHymns } from "@/lib/hymns/search";
 import { HymnLink } from "./HymnLink";
 import { SearchField } from "./SearchField";
@@ -76,7 +77,7 @@ export function SearchPage() {
             {results.map((result) => (
               <HymnLink
                 key={result.hymn.id}
-                hymn={result.hymn}
+                hymn={toHymnListItem(result.hymn)}
                 excerpt={result.lyricExcerpt}
                 lyricSnippet={result.lyricSnippet}
                 source={{ type: "search", sourceHref }}

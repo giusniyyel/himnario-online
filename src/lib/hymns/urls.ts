@@ -11,5 +11,9 @@ export function getCollectionPath(collection: HymnCollection) {
 export function getCollectionPageHref(collection: HymnCollection, page: number) {
   const pathname = getCollectionPath(collection);
 
-  return page <= 1 ? pathname : `${pathname}?pagina=${page}`;
+  return page <= 1 ? pathname : `${pathname}/${page}`;
+}
+
+export function getHymnOgImagePath(hymn: Pick<Hymn, "collection" | "slug">) {
+  return `${getHymnPath(hymn)}/opengraph-image`;
 }

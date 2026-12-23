@@ -1,7 +1,7 @@
 import { BookOpenText, Star } from "lucide-react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
 import { collections } from "@/lib/hymns/data";
-import type { Hymn } from "@/lib/hymns/types";
+import type { HymnListItem } from "@/lib/hymns/types";
 import { getCollectionPath } from "@/lib/hymns/urls";
 import { HymnLink } from "./HymnLink";
 import { RecentHymns } from "./RecentHymns";
@@ -9,7 +9,7 @@ import { SearchField } from "./SearchField";
 
 const homeSampleSize = 4;
 
-export function LibraryHome({ hymns }: { hymns: Hymn[] }) {
+export function LibraryHome({ hymns }: { hymns: HymnListItem[] }) {
   const normalSample = hymns.filter((hymn) => hymn.collection === "normal").slice(0, homeSampleSize);
   const specialSample = hymns.filter((hymn) => hymn.collection === "special").slice(0, homeSampleSize);
 
@@ -54,6 +54,7 @@ export function LibraryHome({ hymns }: { hymns: Hymn[] }) {
         </OfflineAwareLink>
       </section>
 
+      <RecentHymns hymns={hymns} />
       <FeaturedHymns
         title={collections.normal.label}
         hymns={normalSample}
@@ -66,8 +67,6 @@ export function LibraryHome({ hymns }: { hymns: Hymn[] }) {
         href={getCollectionPath("special")}
         sourceHref={getCollectionPath("special")}
       />
-
-      <RecentHymns hymns={hymns} />
     </div>
   );
 }
@@ -79,7 +78,7 @@ function FeaturedHymns({
   sourceHref
 }: {
   title: string;
-  hymns: Hymn[];
+  hymns: HymnListItem[];
   href: string;
   sourceHref: string;
 }) {

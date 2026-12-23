@@ -83,7 +83,7 @@ test("reader return goes back to the same search results position", async ({ pag
 });
 
 test("reader return restores the paginated catalog page and scroll", async ({ page }) => {
-  await page.goto("/coleccion/normal?pagina=2");
+  await page.goto("/coleccion/normal/2");
   const result = page.locator("a.group").nth(12);
   await result.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
@@ -92,12 +92,12 @@ test("reader return restores the paginated catalog page and scroll", async ({ pa
   await expect(page).not.toHaveURL(/from=/);
   await expect(page.getByRole("link", { name: "Volver a Himnos Normales" })).toHaveAttribute(
     "href",
-    "/coleccion/normal?pagina=2"
+    "/coleccion/normal/2"
   );
 
   await page.getByRole("link", { name: "Volver a Himnos Normales" }).click();
 
-  await expect(page).toHaveURL(/\/coleccion\/normal\?pagina=2/);
+  await expect(page).toHaveURL(/\/coleccion\/normal\/2/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 });
 
@@ -212,17 +212,38 @@ test("about page shows project details", async ({ page }) => {
   );
 });
 
-test("hymn pages expose a clean canonical and next hymn link", async ({ page }) => {
+test("home page HTML does not embed full hymn lyrics", async ({ request }) => {
+  const response = await request.get("/");
+  const html = await response.text();
+
+  expect(html).not.toContain("Hasta el día en que lleguemos");
+  expect(html).not.toContain("Requires JavaScript");
+});
+
+test("hymn pages expose a clean canonical, unique og image, and next hymn link", async ({ page, request }) => {
   await page.goto("/himno/normal/1-mas-alla-del-sol");
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /\/himno\/normal\/1-mas-alla-del-sol$/
   );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /\/himno\/normal\/1-mas-alla-del-sol\/opengraph-image/
+  );
   await expect(page.getByRole("link", { name: /Siguiente/ })).toHaveAttribute(
     "href",
     "/himno/normal/2-no-quiero-estar-ligado"
   );
+
+  const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(ogImage).toBeTruthy();
+  const imageResponse = await request.get(ogImage!);
+  expect(imageResponse.status()).toBe(200);
+  expect(imageResponse.headers()["content-type"]).toContain("image/png");
+
+  const html = await page.content();
+  expect(html).not.toContain("Requires JavaScript");
 });
 
 test("home page links to individual hymns", async ({ page }) => {
@@ -240,7 +261,22 @@ test("sitemap includes hymns and collection pagination", async ({ request }) => 
 
   expect(response.status()).toBe(200);
   expect(body).toContain("/himno/normal/1-mas-alla-del-sol");
-  expect(body).toContain("/coleccion/normal?pagina=2");
+  expect(body).toContain("/coleccion/normal/2");
+  expect(body).not.toContain("/buscar");
+  expect(body).not.toContain("pagina=");
+});
+
+test("out-of-range collection pages are not found", async ({ request }) => {
+  const response = await request.get("/coleccion/normal/99");
+
+  expect(response.status()).toBe(404);
+});
+
+test("legacy collection query pagination redirects to the path URL", async ({ request }) => {
+  const response = await request.get("/coleccion/normal?pagina=2");
+
+  expect(response.status()).toBe(200);
+  expect(response.url()).toMatch(/\/coleccion\/normal\/2$/);
 });
 
 test("tracking query params redirect to the clean hymn URL", async ({ page }) => {
@@ -253,7 +289,7 @@ test.describe("without javascript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("collection page 2 lists hymns 25+ in the HTML", async ({ page }) => {
-    await page.goto("/coleccion/normal?pagina=2");
+    await page.goto("/coleccion/normal/2");
 
     await expect(page.getByRole("link", { name: /Me Liberto/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toHaveCount(0);

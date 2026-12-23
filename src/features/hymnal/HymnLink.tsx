@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import type { MouseEvent } from "react";
-import type { Hymn, SearchLyricSnippet } from "@/lib/hymns/types";
+import type { HymnListItem, SearchLyricSnippet } from "@/lib/hymns/types";
 import { getHymnPath } from "@/lib/hymns/urls";
 import { navigateOfflineAware } from "@/lib/offline-navigation";
 import { writeReturnNavigationIntent } from "@/services/local-storage/return-navigation";
@@ -24,7 +24,7 @@ export function HymnLink({
   lyricSnippet,
   source
 }: {
-  hymn: Hymn;
+  hymn: HymnListItem;
   excerpt?: string;
   lyricSnippet?: SearchLyricSnippet | null;
   source?: HymnLinkSource;
@@ -40,7 +40,7 @@ export function HymnLink({
           <LyricSearchSnippet snippet={lyricSnippet} />
         ) : (
           <span className="block truncate text-sm text-[var(--on-surface-variant)]">
-            {excerpt || hymn.sections[0]?.lines[0] || "Himno"}
+            {excerpt || hymn.excerpt}
           </span>
         )}
       </span>

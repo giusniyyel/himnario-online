@@ -1,4 +1,4 @@
-import { getCollectionPageHref, getCollectionPath, getHymnPath } from "./urls";
+import { getCollectionPageHref, getCollectionPath, getHymnOgImagePath, getHymnPath } from "./urls";
 
 describe("getHymnPath", () => {
   it("returns a clean hymn pathname without tracking params", () => {
@@ -22,7 +22,18 @@ describe("getCollectionPageHref", () => {
     expect(getCollectionPageHref("normal", 1)).toBe("/coleccion/normal");
   });
 
-  it("adds pagina for later pages", () => {
-    expect(getCollectionPageHref("normal", 2)).toBe("/coleccion/normal?pagina=2");
+  it("uses a path segment for later pages", () => {
+    expect(getCollectionPageHref("normal", 2)).toBe("/coleccion/normal/2");
+  });
+});
+
+describe("getHymnOgImagePath", () => {
+  it("is unique per hymn route", () => {
+    expect(
+      getHymnOgImagePath({
+        collection: "normal",
+        slug: "84-dios-os-guarde"
+      })
+    ).toBe("/himno/normal/84-dios-os-guarde/opengraph-image");
   });
 });

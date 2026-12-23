@@ -2,14 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
-import type { Hymn } from "@/lib/hymns/types";
+import type { HymnListItem } from "@/lib/hymns/types";
 import { readUserSettings } from "@/services/local-storage/user-preferences";
 import { HymnLink } from "./HymnLink";
 
-export function FavoritesPage({ hymns }: { hymns: Hymn[] }) {
+export function FavoritesPage({ hymns }: { hymns: HymnListItem[] }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const hymnsById = useMemo(() => new Map(hymns.map((hymn) => [hymn.id, hymn])), [hymns]);
-  const favoriteHymns = favoriteIds.map((id) => hymnsById.get(id)).filter((hymn): hymn is Hymn => Boolean(hymn));
+  const favoriteHymns = favoriteIds
+    .map((id) => hymnsById.get(id))
+    .filter((hymn): hymn is HymnListItem => Boolean(hymn));
 
   useEffect(() => {
     queueMicrotask(() => {

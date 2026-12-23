@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Hymn } from "@/lib/hymns/types";
+import type { HymnListItem } from "@/lib/hymns/types";
 import { readUserSettings } from "@/services/local-storage/user-preferences";
 import { HymnLink } from "./HymnLink";
 
-export function RecentHymns({ hymns }: { hymns: Hymn[] }) {
+export function RecentHymns({ hymns }: { hymns: HymnListItem[] }) {
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const hymnsById = useMemo(() => new Map(hymns.map((hymn) => [hymn.id, hymn])), [hymns]);
-  const recentHymns = recentIds.map((id) => hymnsById.get(id)).filter((hymn): hymn is Hymn => Boolean(hymn)).slice(0, 4);
+  const recentHymns = recentIds
+    .map((id) => hymnsById.get(id))
+    .filter((hymn): hymn is HymnListItem => Boolean(hymn))
+    .slice(0, 4);
 
   useEffect(() => {
     queueMicrotask(() => {

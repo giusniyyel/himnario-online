@@ -1,5 +1,7 @@
 import type { Hymn } from "@/lib/hymns/types";
 
+type HymnBadgeHymn = Pick<Hymn, "collection" | "number" | "suffix">;
+
 const collectionLabels: Record<Hymn["collection"], string> = {
   normal: "Himno normal",
   special: "Himno especial"
@@ -15,7 +17,7 @@ const sizes = {
   hero: "min-w-14 px-4 py-2 text-xl"
 };
 
-export function HymnNumberBadge({ hymn, size = "list" }: { hymn: Hymn; size?: keyof typeof sizes }) {
+export function HymnNumberBadge({ hymn, size = "list" }: { hymn: HymnBadgeHymn; size?: keyof typeof sizes }) {
   return (
     <span
       aria-label={`${collectionLabels[hymn.collection]} ${hymn.number}${hymn.suffix}`}

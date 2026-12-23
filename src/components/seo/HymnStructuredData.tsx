@@ -1,6 +1,6 @@
 import { absoluteUrl, site } from "@/lib/site-metadata";
 import type { Hymn } from "@/lib/hymns/types";
-import { getCollectionPath, getHymnPath } from "@/lib/hymns/urls";
+import { getCollectionPath, getHymnOgImagePath, getHymnPath } from "@/lib/hymns/urls";
 
 export function HymnStructuredData({
   hymn,
@@ -21,6 +21,7 @@ export function HymnStructuredData({
     alternateName: hymn.displayTitle,
     inLanguage: site.language,
     url,
+    image: absoluteUrl(getHymnOgImagePath(hymn)),
     isPartOf: {
       "@type": "CreativeWorkSeries",
       name: collectionLabel,

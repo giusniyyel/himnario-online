@@ -22,8 +22,10 @@ describe("buildSitemapEntries", () => {
     const specialPages = getCollectionPageCount(hymns.filter((hymn) => hymn.collection === "special").length);
 
     expect(urls).toContain(`${siteUrl}/coleccion/normal`);
-    expect(urls).toContain(`${siteUrl}/coleccion/normal?pagina=2`);
+    expect(urls).toContain(`${siteUrl}/coleccion/normal/2`);
     expect(urls).toContain(`${siteUrl}/coleccion/special`);
+    expect(urls.some((url) => url.includes("/buscar"))).toBe(false);
+    expect(urls.some((url) => url.includes("pagina="))).toBe(false);
     expect(urls.filter((url) => url.includes("/coleccion/normal"))).toHaveLength(normalPages);
     expect(urls.filter((url) => url.includes("/coleccion/special"))).toHaveLength(specialPages);
   });

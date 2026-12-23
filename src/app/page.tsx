@@ -1,5 +1,7 @@
+import { WebApplicationStructuredData } from "@/components/seo/WebApplicationStructuredData";
 import { LibraryHome } from "@/features/hymnal/LibraryHome";
 import { hymns } from "@/lib/hymns/data";
+import { toHymnListItems } from "@/lib/hymns/list-item";
 import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata({
@@ -10,5 +12,10 @@ export const metadata = createPageMetadata({
 });
 
 export default function HomePage() {
-  return <LibraryHome hymns={hymns} />;
+  return (
+    <>
+      <WebApplicationStructuredData />
+      <LibraryHome hymns={toHymnListItems(hymns)} />
+    </>
+  );
 }

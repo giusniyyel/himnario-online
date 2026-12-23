@@ -1,5 +1,5 @@
 import { absoluteUrl, site } from "@/lib/site-metadata";
-import type { Hymn, HymnCollection } from "@/lib/hymns/types";
+import type { HymnCollection, HymnListItem } from "@/lib/hymns/types";
 import { getHymnPath } from "@/lib/hymns/urls";
 
 export function CollectionStructuredData({
@@ -10,7 +10,7 @@ export function CollectionStructuredData({
   path
 }: {
   collection: { id: HymnCollection; label: string; description: string };
-  hymns: Hymn[];
+  hymns: HymnListItem[];
   totalHymns: number;
   startPosition: number;
   path: string;

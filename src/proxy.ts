@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getHymnCanonicalPath } from "@/lib/hymns/canonical-redirect";
+import { getCanonicalRedirectPath } from "@/lib/hymns/canonical-redirect";
 
 export function proxy(request: NextRequest) {
-  const canonicalPath = getHymnCanonicalPath(request.nextUrl.pathname, request.nextUrl.searchParams);
+  const canonicalPath = getCanonicalRedirectPath(request.nextUrl.pathname, request.nextUrl.searchParams);
 
   if (!canonicalPath) {
     return NextResponse.next();
@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/himno/:path*"
+  matcher: ["/himno/:path*", "/coleccion/:path*"]
 };

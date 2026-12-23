@@ -23,6 +23,10 @@ export type Hymn = {
   plainText: string;
 };
 
+export type HymnListItem = Pick<Hymn, "id" | "collection" | "number" | "suffix" | "slug" | "displayTitle"> & {
+  excerpt: string;
+};
+
 export type SearchMode = "todo" | "titulos" | "numeros" | "letras";
 
 export type SearchResult = {

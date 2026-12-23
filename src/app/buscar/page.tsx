@@ -22,7 +22,8 @@ export async function generateMetadata({
   return createPageMetadata({
     title: "Buscar",
     description: "Busca himnos por título, número o letra en el Himnario Rayos de Esperanza.",
-    path: "/buscar"
+    path: "/buscar",
+    noIndex: true
   });
 }
 

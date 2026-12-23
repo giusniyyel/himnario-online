@@ -166,7 +166,7 @@ function buildPrecacheUrls(hymns) {
     const totalPages = Math.max(1, Math.ceil(count / hymnsPerPage));
 
     for (let page = 1; page <= totalPages; page += 1) {
-      urls.add(page <= 1 ? `/coleccion/${collection}` : `/coleccion/${collection}?pagina=${page}`);
+      urls.add(page <= 1 ? `/coleccion/${collection}` : `/coleccion/${collection}/${page}`);
     }
   }
 

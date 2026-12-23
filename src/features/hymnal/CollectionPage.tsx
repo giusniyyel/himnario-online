@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { OfflineAwareLink } from "@/components/navigation/OfflineAwareLink";
-import type { Hymn, HymnCollection } from "@/lib/hymns/types";
+import type { HymnCollection, HymnListItem } from "@/lib/hymns/types";
 import { getCollectionPageHref } from "@/lib/hymns/urls";
 import { HymnLink } from "./HymnLink";
 import { SearchField } from "./SearchField";
@@ -20,7 +20,7 @@ export function CollectionPage({
   pagination
 }: {
   collection: { id: HymnCollection; label: string; description: string };
-  hymns: Hymn[];
+  hymns: HymnListItem[];
   totalHymns: number;
   pagination: CollectionPagination;
 }) {

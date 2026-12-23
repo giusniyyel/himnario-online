@@ -1,4 +1,4 @@
-import { getHymnCanonicalPath } from "./canonical-redirect";
+import { getCollectionCanonicalPath, getHymnCanonicalPath } from "./canonical-redirect";
 
 describe("getHymnCanonicalPath", () => {
   it("returns the pathname when tracking params are present", () => {
@@ -15,5 +15,34 @@ describe("getHymnCanonicalPath", () => {
 
   it("ignores collection pagination URLs", () => {
     expect(getHymnCanonicalPath("/coleccion/normal", new URLSearchParams("pagina=2"))).toBeNull();
+  });
+});
+
+describe("getCollectionCanonicalPath", () => {
+  it("rewrites query pagination to a path", () => {
+    expect(getCollectionCanonicalPath("/coleccion/normal", new URLSearchParams("pagina=2"))).toBe(
+      "/coleccion/normal/2"
+    );
+  });
+
+  it("collapses page 1 query and /1 onto the collection root", () => {
+    expect(getCollectionCanonicalPath("/coleccion/special", new URLSearchParams("pagina=1"))).toBe(
+      "/coleccion/special"
+    );
+    expect(getCollectionCanonicalPath("/coleccion/special/1", new URLSearchParams())).toBe("/coleccion/special");
+  });
+
+  it("sends invalid query pages to the collection root", () => {
+    expect(getCollectionCanonicalPath("/coleccion/normal", new URLSearchParams("pagina=abc"))).toBe(
+      "/coleccion/normal"
+    );
+    expect(getCollectionCanonicalPath("/coleccion/normal", new URLSearchParams("pagina=0"))).toBe(
+      "/coleccion/normal"
+    );
+  });
+
+  it("leaves canonical path pages alone", () => {
+    expect(getCollectionCanonicalPath("/coleccion/normal", new URLSearchParams())).toBeNull();
+    expect(getCollectionCanonicalPath("/coleccion/normal/2", new URLSearchParams())).toBeNull();
   });
 });
