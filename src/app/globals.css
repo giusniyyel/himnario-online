@@ -144,6 +144,11 @@ input {
   .main-with-bottom-nav {
     padding-bottom: 1rem;
   }
+
+  /* The tab bar is gone at this width, but the reader's page-turning bar is not. */
+  body:has(.reader-bar) .main-with-bottom-nav {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .scrollbar-none {

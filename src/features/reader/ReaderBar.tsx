@@ -96,7 +96,7 @@ export function ReaderBar({
     <>
       <nav
         aria-label="Cambiar de himno"
-        className="bottom-nav-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--outline-variant)] bg-[var(--surface-lowest)]"
+        className="reader-bar bottom-nav-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--outline-variant)] bg-[var(--surface-lowest)]"
       >
         <div className="mx-auto grid max-w-[640px] grid-cols-3 gap-2">
           <PageTurn hymn={previous} label="Anterior" onTurn={turnTo} />

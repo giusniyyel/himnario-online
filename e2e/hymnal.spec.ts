@@ -332,3 +332,13 @@ test.describe("without javascript", () => {
     await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toHaveCount(0);
   });
 });
+
+test("the end of a hymn scrolls clear of the reader bar", async ({ page }) => {
+  await page.goto("/himno/normal/1-mas-alla-del-sol");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+  const lyrics = await page.locator("article > div.rounded-2xl").boundingBox();
+  const bar = await page.getByRole("navigation", { name: "Cambiar de himno" }).boundingBox();
+
+  expect(lyrics!.y + lyrics!.height).toBeLessThanOrEqual(bar!.y);
+});
