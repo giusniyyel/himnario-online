@@ -11,6 +11,8 @@
   "/manifest.webmanifest",
   "/hymns.json",
   "/icon.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
   "/offline.html",
   "/himno/normal/1-mas-alla-del-sol",
   "/himno/normal/2-no-quiero-estar-ligado",

@@ -30,6 +30,8 @@ export function PrivacyPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>Himnos marcados como favoritos</li>
             <li>Himnos visitados recientemente</li>
+            <li>La lista de himnos de “Mi culto”</li>
+            <li>Una copia del himnario para usarlo sin conexión</li>
             <li>Preferencias de lectura (tamaño de texto, tema y alineación)</li>
           </ul>
           <p>

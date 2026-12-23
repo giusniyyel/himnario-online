@@ -36,6 +36,8 @@ export function PwaRegister() {
         // With a controller already in place, "installed" means an update is waiting.
         if (worker.state === "installed" && navigator.serviceWorker.controller) {
           setWaiting(worker);
+        } else if (worker.state === "activating" || worker.state === "redundant") {
+          setWaiting((current) => (current === worker ? null : current));
         }
       });
     }

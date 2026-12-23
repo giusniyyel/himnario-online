@@ -71,7 +71,7 @@ test("reader back link returns to favorites when opened from favorites", async (
 
 test("reader return goes back to the same search results position", async ({ page }) => {
   await page.goto("/buscar?q=rey");
-  const result = page.locator("[data-hymn-row]").nth(5);
+  const result = page.locator("[data-hymn-row]").nth(20);
   await result.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 

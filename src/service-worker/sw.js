@@ -24,6 +24,12 @@ self.addEventListener("install", (event) => {
       if (missingCore > 0 || (isUpdate && missing > 0)) {
         throw new Error("Precache incomplete");
       }
+
+      // One-time handover from the first worker (`himnario-v5`), which updated itself
+      // without asking and cannot serve this version offline.
+      if ((await caches.keys()).some((key) => /^himnario-v\d+$/.test(key))) {
+        await self.skipWaiting();
+      }
     })
   );
 });

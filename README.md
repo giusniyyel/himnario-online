@@ -7,14 +7,12 @@ A community project to support local churches with a modern tool: fast search, c
 ## Features
 
 - **406 hymns** across two collections: Himnos Normales and Himnos Especiales
-- **Search** by title, number, or lyrics
-- **Favorites** and recent hymns (stored locally)
-- **Reader** with text size, alignment, and light/dark theme
-- **Installable PWA** on the home screen (iOS and Android)
-- **Offline use** after installing and opening the app once while online
-- **Settings** at `/configuracion` (reading preferences and install)
-- **About** at `/acerca` (mission, version, development)
-- **Terms of use** and **privacy policy** at `/terminos` and `/privacidad`
+- **Open by number** with a keypad, as you would turn to a page in the printed book
+- **Index** by number and by title (A–Z), and **instant search** by title, number or lyrics
+- **Reader** with previous/next, swipe, jump to number, text size, night theme, chorus "as sung" and screen kept awake
+- **Mi culto:** an ordered service list, plus favorites
+- **Projection export:** OpenSong, OpenLyrics or plain text, for one hymn, a service list or the whole hymnal (`/exportar`)
+- **Offline** after the first visit, installable as a PWA
 
 ## Stack
 
@@ -65,25 +63,26 @@ This updates `src/lib/hymns/generated-hymns.json` and `public/hymns.json`. Commi
 
 ## PWA and offline use
 
-1. Install the app from **Configuración** or the browser menu.
-2. Open the app **once while online** so the service worker can precache hymns and core pages (~431 routes).
-3. After that, hymns, search, and catalog pages work offline.
+On the first visit the service worker stores every page, the hymn data and the build files. The home screen shows
+"Listo para usar sin internet" once it is done.
 
-### Cache versioning
-
-The service worker uses a cache name in `public/sw.js` (e.g. `himnario-v5`). **Bump the version** when deploying changes that affect cached assets so returning users receive fresh content.
+The worker lives in `src/service-worker/sw.js` and is served at `/sw.js` with a version set per deploy, so there is
+nothing to bump by hand. A new version waits until the reader taps "Actualizar". It is disabled under `pnpm dev`;
+test it with `pnpm build && pnpm start`.
 
 ## Project structure
 
 ```
 src/
   app/              Routes (library, search, favorites, hymns, settings, about, legal)
-  features/         Domain UI (hymnal, about, legal)
+  features/         Domain UI (home, reader, search, index, service list, export, settings)
   components/       Layout, PWA, navigation
   lib/              Hymns, metadata, app-info
-  services/         localStorage preferences
+  services/         localStorage, hymn data, downloads, offline status
+  hooks/            Shared React hooks
+  service-worker/   Offline worker
 public/
-  sw.js             Service worker
+  icons/            App icons
   hymns.json        Hymn data for offline precache
 scripts/
   generate-hymns.mjs

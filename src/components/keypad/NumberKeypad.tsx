@@ -92,7 +92,7 @@ export function NumberKeypad({
         className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-lowest)] px-3 text-center"
       >
         <output className="lyric-font text-5xl font-bold tabular-nums text-[var(--accent)]">
-          {entry || <span className="text-[var(--outline)] opacity-50">Nº</span>}
+          {entry || <span className="text-[var(--outline)]">Nº</span>}
         </output>
         <p aria-live="polite" className="max-w-full truncate text-sm text-[var(--on-surface-variant)]">
           {!entry ? `Escribe un número del 1 al ${max}` : (matches[0]?.displayTitle ?? "No hay himno con ese número")}

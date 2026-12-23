@@ -10,7 +10,7 @@ export const site = {
   locale: "es_MX",
   language: "es-MX",
   themeColor: "#002045",
-  backgroundColor: "#f9f9ff",
+  backgroundColor: "#f4efe2",
   keywords: [
     "himnario",
     "himnos",
@@ -123,7 +123,7 @@ export function createRootMetadata(): Metadata {
     },
     icons: {
       icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-      apple: [{ url: "/apple-icon.svg", sizes: "180x180", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
       shortcut: ["/icon.svg"]
     },
     manifest: "/manifest.webmanifest",
