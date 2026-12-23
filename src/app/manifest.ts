@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display_override: ["standalone", "browser"],
     background_color: site.backgroundColor,
     shortcuts: [
-      { name: "Buscar", url: "/buscar" },
+      { name: "Buscar", url: "/" },
       { name: "Mi culto", url: "/culto" }
     ],
     theme_color: site.themeColor,

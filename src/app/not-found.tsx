@@ -23,12 +23,6 @@ export default function NotFoundPage() {
         >
           Ir al inicio
         </OfflineAwareLink>
-        <OfflineAwareLink
-          href="/buscar"
-          className="inline-flex rounded-full border border-[var(--outline-variant)] bg-[var(--surface-high)] px-5 py-3 text-sm font-bold text-[var(--on-surface)]"
-        >
-          Buscar himnos
-        </OfflineAwareLink>
       </div>
     </div>
   );

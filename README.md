@@ -7,9 +7,9 @@ A community project to support local churches with a modern tool: fast search, c
 ## Features
 
 - **406 hymns** across two collections: Himnos Normales and Himnos Especiales
-- **Open by number** with a keypad, as you would turn to a page in the printed book
-- **Index** by number and by title (A–Z), and **instant search** by title, number or lyrics
-- **Reader** with previous/next, swipe, jump to number, text size, night theme, chorus "as sung" and screen kept awake
+- **One search box** for a hymn number, title or line of the lyrics
+- **Index** by number and by title (A–Z)
+- **Reader** with previous/next, swipe, search, text size, night theme, chorus "as sung" and screen kept awake
 - **Mi culto:** an ordered service list, plus favorites
 - **Projection export:** OpenSong, OpenLyrics or plain text, for one hymn, a service list or the whole hymnal (`/exportar`)
 - **Offline** after the first visit, installable as a PWA

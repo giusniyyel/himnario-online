@@ -1,5 +1,5 @@
 import { normalizeSearchText } from "./normalize";
-import type { Hymn, SearchHighlightPart, SearchResult } from "./types";
+import type { Hymn, HymnCollection, SearchHighlightPart, SearchResult } from "./types";
 
 type IndexedHymn = {
   hymn: Hymn;
@@ -32,8 +32,15 @@ export function buildSearchIndex(hymns: Hymn[]): SearchIndex {
   }));
 }
 
-/** Results ordered by: exact number, other numbers, title, lyrics. Accents and case are ignored. */
-export function searchHymns(index: SearchIndex, rawQuery: string): SearchResult[] {
+/**
+ * Results ordered by: exact number, other numbers, title, lyrics. Accents and case are ignored.
+ * Both collections are numbered from 1, so `preferred` decides which "3" comes first.
+ */
+export function searchHymns(
+  index: SearchIndex,
+  rawQuery: string,
+  preferred: HymnCollection = "normal"
+): SearchResult[] {
   const query = normalizeSearchText(rawQuery);
 
   if (!query) {
@@ -44,7 +51,12 @@ export function searchHymns(index: SearchIndex, rawQuery: string): SearchResult[
     return index
       .filter((entry) => entry.number.startsWith(query))
       .map((entry) => ({ entry, rank: getNumberRank(entry, query) }))
-      .sort((a, b) => a.rank - b.rank || compareHymns(a.entry.hymn, b.entry.hymn))
+      .sort(
+        (a, b) =>
+          a.rank - b.rank ||
+          Number(a.entry.hymn.collection !== preferred) - Number(b.entry.hymn.collection !== preferred) ||
+          compareHymns(a.entry.hymn, b.entry.hymn)
+      )
       .map(({ entry }) => ({ hymn: entry.hymn, lyricSnippet: null }));
   }
 

@@ -11,11 +11,14 @@ import { LyricSearchSnippet } from "./LyricSearchSnippet";
 export function HymnRow({
   hymn,
   lyricSnippet,
-  source
+  source,
+  onSelect
 }: {
   hymn: HymnListItem;
   lyricSnippet?: SearchLyricSnippet | null;
   source?: HymnSource;
+  /** Replaces the default way of opening the hymn. */
+  onSelect?: (href: string) => void;
 }) {
   const openHymn = useOpenHymn();
   const href = getHymnPath(hymn);
@@ -26,7 +29,11 @@ export function HymnRow({
     }
 
     event.preventDefault();
-    openHymn(href, source);
+    if (onSelect) {
+      onSelect(href);
+    } else {
+      openHymn(href, source);
+    }
   }
 
   return (

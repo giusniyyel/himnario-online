@@ -8,11 +8,14 @@ export function Sheet({
   open,
   onClose,
   title,
+  placement = "bottom",
   children
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** `top` keeps a text field clear of the on-screen keyboard. */
+  placement?: "bottom" | "top";
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -38,7 +41,7 @@ export function Sheet({
           onClose();
         }
       }}
-      className="sheet"
+      className={placement === "top" ? "sheet sheet-top" : "sheet"}
     >
       {open ? (
         <div className="space-y-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">

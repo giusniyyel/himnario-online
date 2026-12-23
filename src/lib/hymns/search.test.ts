@@ -112,6 +112,15 @@ describe("searchHymns", () => {
     ]);
   });
 
+  it("puts the preferred collection first when both have the number", () => {
+    const special: Hymn = { ...makeHymn(3), id: "special:3", collection: "special", title: "A" };
+    const numbers = buildSearchIndex([special, makeHymn(3)]);
+    const order = (preferred?: "special") => searchHymns(numbers, "3", preferred).map((result) => result.hymn.id);
+
+    expect(order()).toEqual(["normal:3", "special:3"]);
+    expect(order("special")).toEqual(["special:3", "normal:3"]);
+  });
+
   it("finds suffixed numbers, including ordinal suffixes", () => {
     const numbers = buildSearchIndex([makeHymn(114, "A"), makeHymn(261, "ª")]);
 

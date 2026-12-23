@@ -156,7 +156,7 @@ async function readCollection({ collection, dir }) {
 }
 
 function buildPrecacheUrls(hymns) {
-  const urls = new Set(["/", "/buscar", "/culto", "/indice", "/configuracion", "/acerca", "/terminos", "/privacidad", "/exportar", "/manifest.webmanifest", "/hymns.json", "/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/offline.html"]);
+  const urls = new Set(["/", "/culto", "/indice", "/configuracion", "/acerca", "/terminos", "/privacidad", "/exportar", "/manifest.webmanifest", "/hymns.json", "/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/offline.html"]);
 
   for (const hymn of hymns) {
     urls.add(`/himno/${hymn.collection}/${hymn.slug}`);

@@ -1,19 +1,17 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Hash } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
-import { NumberKeypad } from "@/components/keypad/NumberKeypad";
+import { HymnFinder } from "@/components/search/HymnFinder";
 import { Sheet } from "@/components/ui/Sheet";
-import { useHymns } from "@/hooks/use-hymns";
-import { toHymnListItems } from "@/lib/hymns/list-item";
 import type { HymnCollection, HymnListItem } from "@/lib/hymns/types";
 import { getHymnPath } from "@/lib/hymns/urls";
 import { isOffline } from "@/lib/offline-navigation";
 
 const SWIPE_DISTANCE = 70;
 
-/** Turning pages: previous, jump to a number, next. Also swipe and arrow keys. */
+/** Turning pages: previous, search for another hymn, next. Also swipe and arrow keys. */
 export function ReaderBar({
   collection,
   previous,
@@ -24,8 +22,7 @@ export function ReaderBar({
   next: HymnListItem | null;
 }) {
   const router = useRouter();
-  const [jumpOpen, setJumpOpen] = useState(false);
-  const { hymns, failed, retry } = useHymns(jumpOpen);
+  const [searchOpen, setSearchOpen] = useState(false);
   const previousHref = previous ? getHymnPath(previous) : null;
   const nextHref = next ? getHymnPath(next) : null;
 
@@ -42,7 +39,7 @@ export function ReaderBar({
     let start: { x: number; y: number } | null = null;
 
     function go(href: string | null) {
-      if (!href || jumpOpen || document.querySelector("dialog[open]")) {
+      if (!href || searchOpen || document.querySelector("dialog[open]")) {
         return;
       }
       if (isOffline()) {
@@ -93,7 +90,7 @@ export function ReaderBar({
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [jumpOpen, nextHref, previousHref, router]);
+  }, [searchOpen, nextHref, previousHref, router]);
 
   return (
     <>
@@ -105,33 +102,25 @@ export function ReaderBar({
           <PageTurn hymn={previous} label="Anterior" onTurn={turnTo} />
           <button
             type="button"
-            onClick={() => setJumpOpen(true)}
+            onClick={() => setSearchOpen(true)}
             className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--secondary-container)] text-sm font-extrabold text-[var(--on-gold)]"
           >
-            <Hash aria-hidden="true" className="size-5" />
-            Ir a
+            <Search aria-hidden="true" className="size-5" />
+            Buscar
           </button>
           <PageTurn hymn={next} label="Siguiente" forward onTurn={turnTo} />
         </div>
       </nav>
 
-      <Sheet open={jumpOpen} onClose={() => setJumpOpen(false)} title="Ir al himno">
-        {hymns ? (
-          <NumberKeypad
-            hymns={toHymnListItems(hymns)}
-            initialCollection={collection}
-            onOpen={(hymn) => {
-              setJumpOpen(false);
-              turnTo(getHymnPath(hymn));
-            }}
-          />
-        ) : failed ? (
-          <button type="button" onClick={retry} className="min-h-12 w-full rounded-xl bg-[var(--surface-low)] font-bold">
-            No se pudo cargar. Reintentar
-          </button>
-        ) : (
-          <p role="status">Cargando…</p>
-        )}
+      <Sheet open={searchOpen} onClose={() => setSearchOpen(false)} title="Buscar himno" placement="top">
+        <HymnFinder
+          focusOnMount="always"
+          preferred={collection}
+          onSelect={(href) => {
+            setSearchOpen(false);
+            turnTo(href);
+          }}
+        />
       </Sheet>
     </>
   );

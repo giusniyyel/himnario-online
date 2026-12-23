@@ -18,6 +18,11 @@ export function HymnNumberBadge({ hymn }: { hymn: HymnBadgeHymn }) {
     >
       {hymn.number}
       {hymn.suffix}
+      {hymn.collection === "special" ? (
+        <span aria-hidden="true" className="block font-sans text-[0.65rem] font-bold uppercase tracking-wider">
+          Especial
+        </span>
+      ) : null}
     </span>
   );
 }

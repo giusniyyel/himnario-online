@@ -27,7 +27,7 @@ export function StructuredData() {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${absoluteUrl("/buscar")}?q={search_term_string}`
+        urlTemplate: `${absoluteUrl("/")}?q={search_term_string}`
       },
       "query-input": "required name=search_term_string"
     }

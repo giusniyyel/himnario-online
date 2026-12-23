@@ -9,7 +9,11 @@ const securityHeaders = [
 
 const nextConfig = {
   async redirects() {
-    return [{ source: "/favoritos", destination: "/culto?ver=favoritos", permanent: true }];
+    return [
+      { source: "/favoritos", destination: "/culto?ver=favoritos", permanent: true },
+      // The query string is carried over.
+      { source: "/buscar", destination: "/", permanent: true }
+    ];
   },
   async headers() {
     return [

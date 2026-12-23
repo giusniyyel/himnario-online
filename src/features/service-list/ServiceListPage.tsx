@@ -158,7 +158,7 @@ function Empty({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-3 rounded-2xl border border-[var(--outline-variant)] bg-[var(--surface-lowest)] p-5 text-sm text-[var(--on-surface-variant)]">
       <p>{children}</p>
-      <OfflineAwareLink href="/buscar" className="inline-flex min-h-11 items-center font-bold text-[var(--accent)] underline underline-offset-4">
+      <OfflineAwareLink href="/" className="inline-flex min-h-11 items-center font-bold text-[var(--accent)] underline underline-offset-4">
         Buscar himnos
       </OfflineAwareLink>
     </div>

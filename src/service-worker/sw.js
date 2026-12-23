@@ -6,7 +6,7 @@
 const VERSION = "__VERSION__";
 const PREFIX = "himnario-";
 const CACHE_NAME = `${PREFIX}${VERSION}`;
-const CORE_URLS = ["/", "/buscar", "/culto", "/hymns.json", "/offline.html", "/precache-urls.json"];
+const CORE_URLS = ["/", "/culto", "/hymns.json", "/offline.html", "/precache-urls.json"];
 const BATCH_SIZE = 8;
 const RSC_TIMEOUT_MS = 3000;
 
@@ -190,6 +190,11 @@ function fetchWithTimeout(request, timeout) {
 }
 
 async function respondToNavigation(request, url) {
+  // Search moved to the home screen; mirror the server redirect when offline.
+  if (url.pathname === "/buscar") {
+    return Response.redirect(new URL(`/${url.search}`, url), 308);
+  }
+
   const cache = await caches.open(CACHE_NAME);
   // `?pagina=` is an old link the server redirects; everything else ignores its query offline.
   const cached = url.searchParams.has("pagina") ? undefined : await cache.match(url.pathname);

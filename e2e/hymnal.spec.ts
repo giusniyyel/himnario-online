@@ -1,46 +1,43 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("opens a hymn by typing its number", async ({ page }) => {
+const searchbox = (page: Page) => page.getByRole("searchbox", { name: "Buscar himnos" });
+const results = (page: Page) => page.locator("[data-hymn-row]");
+
+test("opens a hymn by typing its number and pressing Enter", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "2", exact: true }).click();
-  await expect(page.getByText("No Quiero Estar Ligado")).toBeVisible();
-  await page.getByRole("button", { name: "Abrir" }).click();
+  await searchbox(page).fill("2");
+  await expect(results(page).first()).toContainText("No Quiero Estar Ligado");
+  await searchbox(page).press("Enter");
 
   await expect(page).toHaveURL("/himno/normal/2-no-quiero-estar-ligado");
-  await expect(page.getByRole("link", { name: "Volver a Inicio" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/?q=2");
 });
 
-test("offers every suffixed hymn that shares a number", async ({ page }) => {
+test("lists every suffixed hymn that shares a number", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Abrir" })).toBeDisabled();
-  await page.keyboard.press("1");
-  await page.keyboard.press("3");
-  await page.keyboard.press("3");
+  await searchbox(page).fill("133");
 
-  await expect(page.getByRole("list", { name: "Himnos con este número" }).getByRole("button")).toHaveCount(3);
+  await expect(results(page)).toHaveCount(3);
 });
 
-test("searches from home and highlights the matching lyric", async ({ page }) => {
+test("searches the lyrics while typing, and clearing brings the home screen back", async ({ page }) => {
   await page.goto("/");
-  const search = page.getByRole("searchbox", { name: "Buscar himnos" });
-  await search.fill("mansion");
-  await search.press("Enter");
+  await searchbox(page).pressSequentially("mansion");
 
-  await expect(page).toHaveURL("/buscar?q=mansion");
   await expect(page.locator("mark", { hasText: /mansión/i }).first()).toBeVisible();
-});
-
-test("search updates while typing and can be cleared", async ({ page }) => {
-  await page.goto("/buscar");
-  const search = page.getByRole("searchbox", { name: "Buscar himnos" });
-
-  await search.pressSequentially("mas alla del");
-  await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toBeVisible();
-  await expect(page).toHaveURL(/\/buscar\?q=mas(\+|%20)alla/);
+  await expect(page).toHaveURL("/?q=mansion");
 
   await page.getByRole("button", { name: "Limpiar búsqueda" }).click();
-  await expect(search).toHaveValue("");
-  await expect(page.locator("[data-hymn-row]")).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+  await expect(results(page)).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Índice del himnario" })).toBeVisible();
+});
+
+test("old search links land on the home search", async ({ page }) => {
+  await page.goto("/buscar?q=mas+alla");
+
+  await expect(page).toHaveURL(/\/\?q=mas(\+|%20)alla/);
+  await expect(page.getByRole("link", { name: /Más Allá Del Sol/i })).toBeVisible();
 });
 
 test("opens a hymn and persists favorite locally", async ({ page }) => {
@@ -70,18 +67,18 @@ test("reader back link returns to favorites when opened from favorites", async (
 });
 
 test("reader return goes back to the same search results position", async ({ page }) => {
-  await page.goto("/buscar?q=rey");
+  await page.goto("/?q=rey");
   const result = page.locator("[data-hymn-row]").nth(20);
   await result.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 
   await result.click();
   await expect(page).not.toHaveURL(/from=/);
-  await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/buscar?q=rey");
+  await expect(page.getByRole("link", { name: "Volver a Buscar" })).toHaveAttribute("href", "/?q=rey");
 
   await page.getByRole("link", { name: "Volver a Buscar" }).click();
 
-  await expect(page).toHaveURL(/\/buscar\?q=rey/);
+  await expect(page).toHaveURL(/\/\?q=rey/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 });
 
@@ -154,14 +151,21 @@ test("turning pages keeps back pointing at where the reader came from", async ({
   await expect(page).toHaveURL("/coleccion/normal");
 });
 
-test("jumps to another number from the reader", async ({ page }) => {
-  await page.goto("/himno/normal/1-mas-alla-del-sol");
-  await page.getByRole("button", { name: "Ir a" }).click();
-  const dialog = page.getByRole("dialog", { name: "Ir al himno" });
-  await dialog.getByRole("button", { name: "3", exact: true }).click();
-  await dialog.getByRole("button", { name: "Abrir" }).click();
+test("searches for another hymn from the reader", async ({ page }) => {
+  await page.goto("/coleccion/normal");
+  await page.getByRole("link", { name: /Más Allá Del Sol/i }).click();
+  await expect(page).toHaveURL("/himno/normal/1-mas-alla-del-sol");
 
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  const box = page.getByRole("dialog", { name: "Buscar himno" }).getByRole("searchbox");
+  await expect(box).toBeFocused();
+  await box.fill("3");
+  await box.press("Enter");
   await expect(page).toHaveURL("/himno/normal/3-veremos-al-rey");
+
+  // The jump replaced the page, so back still leaves the reader.
+  await page.goBack();
+  await expect(page).toHaveURL("/coleccion/normal");
 });
 
 test("builds a service list and downloads it", async ({ page }) => {
@@ -258,7 +262,8 @@ test("hymn pages expose a clean canonical, unique og image, and next hymn link",
 
   const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect(ogImage).toBeTruthy();
-  const imageResponse = await request.get(ogImage!);
+  // Its absolute URL points at the configured site, so ask this server for the same path.
+  const imageResponse = await request.get(new URL(ogImage!).pathname);
   expect(imageResponse.status()).toBe(200);
   expect(imageResponse.headers()["content-type"]).toContain("image/png");
 

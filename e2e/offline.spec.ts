@@ -10,15 +10,15 @@ test("works with no internet after the first visit", async ({ page, context }) =
   await context.setOffline(true);
 
   // A hymn that was never opened.
-  await page.getByRole("button", { name: "9", exact: true }).click();
-  await page.getByRole("button", { name: "Abrir" }).click();
+  await page.getByRole("searchbox", { name: "Buscar himnos" }).fill("9");
+  await page.getByRole("searchbox", { name: "Buscar himnos" }).press("Enter");
   await expect(page.getByRole("heading", { name: "Excelso Don" })).toBeVisible();
 
-  // The jump keypad needs hymn data.
-  await page.getByRole("button", { name: "Ir a" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "3", exact: true }).click();
-  await dialog.getByRole("button", { name: "Abrir" }).click();
+  // Searching from the reader needs the hymn data.
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  const box = page.getByRole("dialog").getByRole("searchbox");
+  await box.fill("3");
+  await box.press("Enter");
   await expect(page.getByRole("heading", { name: "Veremos Al Rey" })).toBeVisible();
 
   await page.goto("/buscar?q=mansion");
