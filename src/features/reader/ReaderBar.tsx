@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { HymnFinder } from "@/components/search/HymnFinder";
 import { Sheet } from "@/components/ui/Sheet";
 import type { HymnCollection, HymnListItem } from "@/lib/hymns/types";
@@ -33,6 +34,13 @@ export function ReaderBar({
     } else {
       router.replace(href);
     }
+  }
+
+  // iPhones only raise the keyboard for a focus made during the tap itself, so open the panel
+  // synchronously and focus its box right away.
+  function openSearch() {
+    flushSync(() => setSearchOpen(true));
+    document.querySelector<HTMLInputElement>('dialog[open] input[type="search"]')?.focus();
   }
 
   useEffect(() => {
@@ -96,13 +104,13 @@ export function ReaderBar({
     <>
       <nav
         aria-label="Cambiar de himno"
-        className="reader-bar bottom-nav-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--outline-variant)] bg-[var(--surface-lowest)]"
+        className="reader-bar bottom-nav-bar fixed inset-x-0 bottom-0 mb-0 z-40 border-t border-[var(--outline-variant)] bg-[var(--surface-lowest)]"
       >
         <div className="mx-auto grid max-w-[640px] grid-cols-3 gap-2">
           <PageTurn hymn={previous} label="Anterior" onTurn={turnTo} />
           <button
             type="button"
-            onClick={() => setSearchOpen(true)}
+            onClick={openSearch}
             className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--secondary-container)] text-sm font-extrabold text-[var(--on-gold)]"
           >
             <Search aria-hidden="true" className="size-5" />

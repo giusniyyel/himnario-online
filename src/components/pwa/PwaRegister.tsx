@@ -88,7 +88,7 @@ export function PwaRegister() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-[480px] items-center gap-2 rounded-2xl bg-[var(--primary)] p-3 pl-4 text-sm text-[var(--on-primary)] shadow-lg lg:bottom-4"
+      className="update-prompt fixed inset-x-3 z-50 mx-auto flex max-w-[480px] items-center gap-2 rounded-2xl bg-[var(--primary)] p-3 pl-4 text-sm text-[var(--on-primary)] shadow-lg"
     >
       <span className="flex-1">Hay una versión nueva.</span>
       <button type="button" onClick={() => setWaiting(null)} className="min-h-11 px-3 font-bold">

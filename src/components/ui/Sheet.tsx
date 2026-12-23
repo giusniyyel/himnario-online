@@ -31,6 +31,28 @@ export function Sheet({
     }
   }, [open]);
 
+  // iPhones lay the keyboard over the page without resizing it, which would leave the end of the
+  // panel behind the keys. Fit a panel with a text field to what is actually visible.
+  useEffect(() => {
+    const dialog = ref.current;
+    const viewport = window.visualViewport;
+
+    if (!open || placement !== "top" || !dialog || !viewport) {
+      return;
+    }
+
+    function fit() {
+      dialog!.style.maxHeight = `${Math.min(viewport!.height, window.innerHeight * 0.92)}px`;
+    }
+
+    fit();
+    viewport.addEventListener("resize", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      dialog.style.maxHeight = "";
+    };
+  }, [open, placement]);
+
   return (
     <dialog
       ref={ref}

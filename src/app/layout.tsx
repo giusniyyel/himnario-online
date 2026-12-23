@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PwaRegister />
         <PreferencesSync />
         <AppTopBar />
-        <main className="main-with-top-bar main-with-bottom-nav mx-auto min-h-dvh w-full max-w-[720px] px-5 md:px-10">
+        <main className="main-with-top-bar main-with-bottom-nav main-gutter mx-auto min-h-dvh w-full max-w-[720px]">
           {children}
         </main>
         <BottomNavigation />

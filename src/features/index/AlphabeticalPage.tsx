@@ -25,7 +25,7 @@ export function AlphabeticalPage({ hymns }: { hymns: HymnListItem[] }) {
       </nav>
 
       {groups.map(({ letter, items }) => (
-        <section key={letter} id={`letra-${letter === "#" ? "otros" : letter}`} className="scroll-mt-20 space-y-2">
+        <section key={letter} id={`letra-${letter === "#" ? "otros" : letter}`} className="letter-anchor space-y-2">
           <h2 className="lyric-font text-2xl font-bold text-[var(--secondary)]">{letter}</h2>
           <HymnList label={`Letra ${letter}`}>
             {items.map((hymn) => (
