@@ -8,9 +8,14 @@ const PREFIX = "himnario-";
 const CACHE_NAME = `${PREFIX}${VERSION}`;
 const CORE_URLS = ["/", "/culto", "/hymns.json", "/offline.html", "/precache-urls.json"];
 const BATCH_SIZE = 8;
-const RSC_TIMEOUT_MS = 3000;
+/* The network counts as working for this long after it last answered. */
+const NETWORK_FRESH_MS = 30_000;
+const PROBE_TIMEOUT_MS = 1500;
+const PAGE_DATA_TIMEOUT_MS = 1000;
 
 let syncing = null;
+let probing = null;
+let networkAnsweredAt = 0;
 
 self.addEventListener("install", (event) => {
   const isUpdate = Boolean(self.registration.active);
@@ -162,15 +167,21 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Client-side navigation data. On a dead or very slow network, fail fast so
-  // the router falls back to loading the stored page.
+  // Client-side navigation data. A tap never waits to find out whether there is a
+  // network: unless it answered recently, fail at once so the router loads the stored page.
   if (request.headers.get("RSC") || url.searchParams.has("_rsc")) {
-    event.respondWith(fetchWithTimeout(request, RSC_TIMEOUT_MS).catch(() => Response.error()));
+    if (isNetworkFresh()) {
+      event.respondWith(fetchPageData(request));
+    } else {
+      event.respondWith(Response.error());
+      event.waitUntil(probe());
+    }
     return;
   }
 
   if (request.mode === "navigate") {
     event.respondWith(respondToNavigation(request, url));
+    event.waitUntil(probe());
     return;
   }
 
@@ -182,11 +193,46 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(cacheFirst(request, false));
 });
 
-function fetchWithTimeout(request, timeout) {
+function isNetworkFresh() {
+  return Date.now() - networkAnsweredAt < NETWORK_FRESH_MS;
+}
+
+/** Fetches `request`, giving up unless the whole response arrives within `timeout`. */
+async function fetchWithin(request, timeout, options) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
 
-  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+  try {
+    const response = await fetch(request, { ...options, signal: controller.signal });
+    // Headers can arrive and the body still stall, so read a copy before stopping the timer.
+    await response.clone().arrayBuffer();
+    networkAnsweredAt = Date.now();
+    return response;
+  } catch (error) {
+    networkAnsweredAt = 0;
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function fetchPageData(request) {
+  return fetchWithin(request, PAGE_DATA_TIMEOUT_MS).catch(() => Response.error());
+}
+
+/** Checks in the background whether the network answers, unless that is already known. */
+function probe() {
+  if (isNetworkFresh()) {
+    return Promise.resolve();
+  }
+
+  probing ??= fetchWithin("/manifest.webmanifest", PROBE_TIMEOUT_MS, { method: "HEAD", cache: "no-store" })
+    .catch(() => {})
+    .finally(() => {
+      probing = null;
+    });
+
+  return probing;
 }
 
 async function respondToNavigation(request, url) {

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Lets the offline tests stall the requests the service worker makes itself.
+process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = "1";
+
 export default defineConfig({
   testDir: "./e2e",
   webServer: {
